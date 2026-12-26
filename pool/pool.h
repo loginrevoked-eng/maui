@@ -65,5 +65,6 @@ bool maui_pool_next(maui_pool_t *pool, uint32_t *out_ip, uint16_t *out_port);
 bool maui_pool_next_asu8arr(maui_pool_t *pool, uint8_t out_ip[4], uint16_t *out_port);
 void maui_pool_clear(maui_pool_t *pool);
 bool maui_pool_compile(maui_pool_t *pool);
+bool maui_pool_exclude_reserved(maui_pool_t *pool);
 
 #endif

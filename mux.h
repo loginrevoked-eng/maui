@@ -1,27 +1,12 @@
 #ifndef MAUI_MUX_H
 #define MAUI_MUX_H
 
-#include <stdatomic.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "platform.h"
+#include "platform/platform.h"
+#include "stats.h"
 #include "rx/rx.h"
 #include "tx/tx.h"
-
-typedef struct
-{
-	/* TX counters */
-	atomic_uint_fast64_t total_arp_pkts_sent;
-	atomic_uint_fast64_t total_pkts_sent;
-	atomic_uint_fast64_t peers_discovered_with_arp;
-
-	/* RX counters */
-	atomic_uint_fast64_t total_pkts_recv;
-	atomic_uint_fast64_t alive_hosts;
-	atomic_uint_fast64_t unique_alive_hosts;
-	atomic_uint_fast64_t open_ports;
-}
-maui_stats_t;
 
 typedef struct
 {
@@ -43,7 +28,6 @@ typedef struct
 
 	/* Lifecycle & thread sync */
 	maui_mutex_t        mux_lock;
-	atomic_bool         stop;
 }
 maui_mux_t;
 

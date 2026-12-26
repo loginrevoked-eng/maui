@@ -67,7 +67,7 @@ static bool maui_arp_find_egress(uint32_t target_ip, char if_name[IFNAMSIZ], uin
     return found;
 }
 
-bool maui_arp_broadcast(uint32_t addr, uint8_t mac[6])
+bool maui_arp_resolve(uint32_t addr, uint8_t mac[6])
 {
     if (addr == 0 || !mac)
     {

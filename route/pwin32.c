@@ -141,7 +141,7 @@ static bool maui_win32_fill_gateway(PIP_ADAPTER_ADDRESSES adapter, maui_route_t 
     }
 
     LOG_TRACE("Broadcasting ARP request to resolve gateway hardware address");
-    if (!maui_arp_broadcast(gw_ipv4, r->gateway.mac))
+    if (!maui_arp_resolve(gw_ipv4, r->gateway.mac))
     {
         LOG_TRACE("Failed to resolve gateway hardware address via ARP broadcast");
         return false;

@@ -1,0 +1,29 @@
+CC       ?= gcc
+DEPFLAGS  = -MMD -MP
+
+ifeq ($(OS),Windows_NT)
+	NPCAP_SDK ?= ../../../npcap/npcap-sdk-1.17
+	override CFLAGS += -I$(NPCAP_SDK)/Include
+endif
+
+override CFLAGS += -std=c11 -O2 -Wall -Wextra -Wpedantic -I.. -I../arp -I../log -I../pool -I../route
+
+BUILD_DIR = build
+SRCS      = init.c tbuck.c tx.c worker.c
+OBJS      = $(SRCS:%.c=$(BUILD_DIR)/%.o)
+DEPS      = $(OBJS:.o=.d)
+
+.PHONY: all clean
+
+all: $(OBJS)
+
+$(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(DEPFLAGS) -c $< -o $@
+
+$(BUILD_DIR):
+	mkdir -p $(BUILD_DIR)
+
+clean:
+	rm -rf $(BUILD_DIR)
+
+-include $(DEPS)

@@ -1,54 +1,41 @@
-CC        = gcc
-CFLAGS    = -std=c11 -O2 -Wall -Wextra -Wpedantic -Ipool -Ilog -Iroute -Iarp
-LDFLAGS   =
-DEPFLAGS  = -MMD -MP
+CC          = gcc
+CFLAGS      = -std=c11 -O2 -Wall -Wextra -Wpedantic \
+              -I. -Ipool -Ilog -Iroute -Iarp -Icontainers -Ipcap -Irx -Itx
+LDFLAGS     =
+DEPFLAGS    = -MMD -MP
 
 ifeq ($(OS),Windows_NT)
-LDFLAGS  += -lbcrypt -liphlpapi -lws2_32
+export NPCAP_SDK ?= C:/Users/user60/npcap/npcap-sdk-1.17
+CFLAGS      += -I$(NPCAP_SDK)/Include
+LDFLAGS     += -L$(NPCAP_SDK)/Lib/x64 -liphlpapi -lws2_32 -lwpcap -lbcrypt
+TARGET      = maui.exe 
 else
-LDFLAGS  += -lpthread
+LDFLAGS     += -lpthread -lpcap
+TARGET      = maui
 endif
 
-TARGET    = maui.exe
-BUILD_DIR = build
-POOL_DIR  = pool/build
-LOG_DIR   = log/build
-ROUTE_DIR = route/build
-ARP_DIR   = arp/build
+BUILD_DIR   = build
 
-SRCS      = main.c
-OBJS      = $(SRCS:%.c=$(BUILD_DIR)/%.o)
-DEPS      = $(OBJS:.o=.d)
+SUBDIRS     = platform pool log route arp containers pcap rx tx tests
+MODULE_DIRS = platform pool log route arp containers pcap rx tx
+SUBDIR_OBJS = $(wildcard $(addsuffix /build/*.o,$(MODULE_DIRS)))
+TEST_OBJS   = $(wildcard tests/build/*.o)
 
-POOL_OBJS = $(POOL_DIR)/pool.o \
-            $(POOL_DIR)/deser.o \
-            $(POOL_DIR)/shard.o
-
-LOG_OBJS  = $(LOG_DIR)/log.o \
-            $(LOG_DIR)/platform.o
-
-ROUTE_OBJS = $(ROUTE_DIR)/route.o \
-             $(ROUTE_DIR)/pwin32.o \
-             $(ROUTE_DIR)/pposix.o
-
-ARP_OBJS   = $(ARP_DIR)/pkt.o \
-             $(ARP_DIR)/brdcstwin32.o \
-             $(ARP_DIR)/brdcstposix.o
+SRCS        = main.c cfg.c mux.c
+OBJS        = $(SRCS:%.c=$(BUILD_DIR)/%.o)
+DEPS        = $(OBJS:.o=.d)
 
 .PHONY: all clean subdirs
 
-all: $(TARGET)
+all: subdirs $(TARGET)
 
-$(TARGET): $(OBJS) $(POOL_OBJS) $(LOG_OBJS) $(ROUTE_OBJS) $(ARP_OBJS)
-	$(CC) $(OBJS) $(POOL_OBJS) $(LOG_OBJS) $(ROUTE_OBJS) $(ARP_OBJS) $(LDFLAGS) -o $@
-
-$(POOL_OBJS) $(LOG_OBJS) $(ROUTE_OBJS) $(ARP_OBJS): subdirs
+$(TARGET): $(OBJS) $(SUBDIR_OBJS) $(TEST_OBJS)
+	$(CC) $(OBJS) $(SUBDIR_OBJS) $(TEST_OBJS) $(LDFLAGS) -o $@
 
 subdirs:
-	$(MAKE) -C pool
-	$(MAKE) -C log
-	$(MAKE) -C route
-	$(MAKE) -C arp
+	@for dir in $(SUBDIRS); do \
+		$(MAKE) -C $$dir || exit 1; \
+	done
 
 $(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(DEPFLAGS) -c $< -o $@
@@ -57,10 +44,9 @@ $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
 
 clean:
-	$(MAKE) -C pool clean
-	$(MAKE) -C log clean
-	$(MAKE) -C route clean
-	$(MAKE) -C arp clean
+	@for dir in $(SUBDIRS); do \
+		$(MAKE) -C $$dir clean; \
+	done
 	rm -rf $(BUILD_DIR) $(TARGET)
 
 -include $(DEPS)

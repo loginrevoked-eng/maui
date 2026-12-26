@@ -146,7 +146,7 @@ bool maui_load_eth_route(maui_route_t *r)
     }
 
     LOG_TRACE("Broadcasting ARP request to resolve gateway hardware address");
-    if (!maui_arp_broadcast(r->gateway.ipv4, r->gateway.mac))
+    if (!maui_arp_resolve(r->gateway.ipv4, r->gateway.mac))
     {
         LOG_TRACE("Failed to resolve gateway hardware address via ARP broadcast");
         return false;

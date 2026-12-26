@@ -4,8 +4,9 @@
 #include <stdatomic.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include "../stats.h"
 #include "pcap.h"
-#include "platform.h"
+#include "../platform/platform.h"
 #include "set.h"
 
 typedef enum
@@ -51,7 +52,7 @@ typedef struct
 	maui_mutex_t        rx_lock;
 	atomic_uint         state;
 	atomic_uint         err;
-	atomic_bool         stop;
+	atomic_bool        *stop;
 }
 maui_rx_handle_t;
 
@@ -67,7 +68,7 @@ void           *maui_rx_worker(void *arg);
 /* rx/rx.c */
 void            maui_rx_set_state(maui_rx_handle_t *rx, maui_rx_state_t state, maui_rx_error_t err);
 bool            maui_rx_check_stop(maui_rx_handle_t *rx);
-maui_rx_error_t maui_rx_init(maui_rx_handle_t *rx, const maui_route_t *route, uint16_t sport, maui_stats_t *stats, maui_rx_callback_t on_recv, void *on_recv_ud);
+maui_rx_error_t maui_rx_init(maui_rx_handle_t *rx, const maui_route_t *route, uint16_t sport, maui_stats_t *stats, atomic_bool *stop, maui_rx_callback_t on_recv, void *on_recv_ud);
 maui_rx_error_t maui_rx_start(maui_rx_handle_t *rx);
 maui_rx_error_t maui_rx_stop(maui_rx_handle_t *rx);
 maui_rx_error_t maui_rx_wait(maui_rx_handle_t *rx);

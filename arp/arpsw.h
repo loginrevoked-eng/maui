@@ -1,6 +1,7 @@
 #ifndef MAUI_ARPSW_H
 #define MAUI_ARPSW_H
 
+#include <pcap.h>
 #include <stdatomic.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -12,7 +13,7 @@
 
 typedef struct
 {
-    uint32_t ip;      /* Network or host order matching route */
+    uint32_t ip;      /* Host byte order matching route */
     uint8_t  mac[6];
 } maui_arp_entry_t;
 
@@ -20,7 +21,7 @@ typedef void (*maui_arp_on_reply_fn)(const maui_arp_entry_t *entry, void *user_d
 
 typedef struct
 {
-    maui_raw_pcap_t     *pcap;
+    pcap_t              *pcap;
     maui_thread_t        rx_thread;
     maui_mutex_t         tx_lock;
     atomic_bool          running;

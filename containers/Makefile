@@ -1,9 +1,9 @@
 CC       ?= gcc
-CFLAGS   ?= -std=c11 -O2 -Wall -Wextra -Wpedantic -I../log
+override CFLAGS += -std=c11 -O2 -Wall -Wextra -Wpedantic -I../log
 DEPFLAGS  = -MMD -MP
 
 BUILD_DIR = build
-SRCS      = val.c map.c
+SRCS      = set.c val.c map.c
 OBJS      = $(SRCS:%.c=$(BUILD_DIR)/%.o)
 DEPS      = $(OBJS:.o=.d)
 

@@ -696,3 +696,59 @@ bool maui_pool_next_asu8arr(maui_pool_t *pool, uint8_t out_ip[4], uint16_t *out_
     out_ip[3] = (uint8_t)(ip & 0xFFU);
     return true;
 }
+
+bool maui_pool_exclude_reserved(maui_pool_t *pool)
+{
+    if (!pool || pool->compiled)
+    {
+        LOG_ERROR("Cannot exclude reserved ranges after pool has started scanning");
+        return false;
+    }
+
+    static const struct
+    {
+        const char *cidr;
+        const char *desc;
+    } k_rfc_reserved_cidrs[] = {
+        {"0.0.0.0/8", "RFC 1122: This host on this network"},
+        {"10.0.0.0/8", "RFC 1918: Private-Use"},
+        {"100.64.0.0/10", "RFC 6598: Shared Address Space (CGNAT)"},
+        {"127.0.0.0/8", "RFC 1122: Loopback"},
+        {"169.254.0.0/16", "RFC 3927: Link-Local (APIPA)"},
+        {"172.16.0.0/12", "RFC 1918: Private-Use"},
+        {"192.0.0.0/24", "RFC 6890: IETF Protocol Assignments"},
+        {"192.0.2.0/24", "RFC 5737: Documentation (TEST-NET-1)"},
+        {"192.88.99.0/24", "RFC 3068: 6to4 Relay Anycast (Deprecated)"},
+        {"192.168.0.0/16", "RFC 1918: Private-Use"},
+        {"198.18.0.0/15", "RFC 2544: Benchmarking"},
+        {"198.51.100.0/24", "RFC 5737: Documentation (TEST-NET-2)"},
+        {"203.0.113.0/24", "RFC 5737: Documentation (TEST-NET-3)"},
+        {"224.0.0.0/4", "RFC 5771: Multicast (Class D)"},
+        {"233.252.0.0/24", "RFC 6676: MCAST-TEST-NET"},
+        {"240.0.0.0/4", "RFC 1112: Reserved for Future Use (Class E)"},
+        {"255.255.255.255/32", "RFC 919: Limited Broadcast"}
+    };
+
+    const size_t count = sizeof(k_rfc_reserved_cidrs) / sizeof(k_rfc_reserved_cidrs[0]);
+    LOG_DEBUG("Excluding %zu RFC special-purpose IPv4 ranges from pool", count);
+
+    for (size_t i = 0; i < count; i++)
+    {
+        if (!maui_pool_exclude(pool, k_rfc_reserved_cidrs[i].cidr))
+        {
+            LOG_ERROR("Failed to exclude reserved RFC range '%s' [%s] (%zu/%zu)",
+                      k_rfc_reserved_cidrs[i].cidr,
+                      k_rfc_reserved_cidrs[i].desc,
+                      i + 1, count);
+            return false;
+        }
+        LOG_DEBUG("Excluded reserved RFC range '%s' [%s] (%zu/%zu)",
+                  k_rfc_reserved_cidrs[i].cidr,
+                  k_rfc_reserved_cidrs[i].desc,
+                  i + 1, count);
+    }
+
+    LOG_DEBUG("Excluded %zu RFC special-purpose IPv4 ranges (%zu total exclusions queued)",
+              count, pool->excludes.count);
+    return true;
+}

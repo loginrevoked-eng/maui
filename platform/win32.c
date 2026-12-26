@@ -1,6 +1,7 @@
 #if defined(_WIN32)
 
 #include "platform.h"
+
 #include <stdlib.h>
 
 typedef struct
@@ -52,32 +53,28 @@ bool maui_thread_create(maui_thread_t *thr, maui_thread_fn fn, void *arg)
 	if (!ctx)
 		return false;
 
-	ctx->fn  = fn;
+	ctx->fn = fn;
 	ctx->arg = arg;
 	ctx->ret = NULL;
 
-	HANDLE h = CreateThread(NULL, 0, win32_thread_trampoline, ctx, 0, NULL);
-	if (!h)
+	HANDLE handle = CreateThread(NULL, 0, win32_thread_trampoline, ctx, 0, NULL);
+	if (!handle)
 	{
 		free(ctx);
 		return false;
 	}
 
-	thr->handle = h;
-	thr->ctx    = ctx;
+	thr->handle = handle;
+	thr->ctx = ctx;
 	return true;
 }
 
 bool maui_thread_join(maui_thread_t thr, void **ret)
 {
-	if (!thr.handle)
-		return false;
-
-	if (WaitForSingleObject(thr.handle, INFINITE) != WAIT_OBJECT_0)
+	if (!thr.handle || WaitForSingleObject(thr.handle, INFINITE) != WAIT_OBJECT_0)
 		return false;
 
 	CloseHandle(thr.handle);
-
 	maui_win32_thr_ctx_t *ctx = (maui_win32_thr_ctx_t *)thr.ctx;
 	if (ctx)
 	{
@@ -91,6 +88,19 @@ bool maui_thread_join(maui_thread_t thr, void **ret)
 	}
 
 	return true;
+}
+
+uint64_t maui_now_ns(void)
+{
+	static LARGE_INTEGER freq = {0};
+	if (freq.QuadPart == 0 && !QueryPerformanceFrequency(&freq))
+		return 0;
+
+	LARGE_INTEGER counter;
+	QueryPerformanceCounter(&counter);
+	uint64_t secs = (uint64_t)(counter.QuadPart / freq.QuadPart);
+	uint64_t rem = (uint64_t)(counter.QuadPart % freq.QuadPart);
+	return secs * 1000000000ULL + (rem * 1000000000ULL) / (uint64_t)freq.QuadPart;
 }
 
 #endif

@@ -1,0 +1,262 @@
+#include "cfg.h"
+#include "mux.h"
+#include "route/platform.h"
+#include "pool/pool.h"
+#include "pool/deser.h"
+#include "pool/shard.h"
+#include "log/log.h"
+#include "tests/test.h"
+
+#include <inttypes.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+static void setup_logger(const maui_cfg_t *cfg)
+{
+    static log_console_sink_ctx_t console_ctx = {0};
+    static log_file_sink_ctx_t file_ctx = {0};
+
+    log_sink_t console_sink = log_console_sink(&console_ctx, cfg->log_level, true);
+    log_sink_t file_sink = log_file_sink(&file_ctx, LOG_LEVEL_TRACE, "logs/{ts}.log", true);
+
+    logger_init();
+    logger_add_sink(&console_sink);
+    logger_add_sink(&file_sink);
+}
+
+static bool load_shard_file(const char *path, maui_pool_t *out_pool)
+{
+    FILE *fp = fopen(path, "rb");
+    if (!fp)
+    {
+        LOG_ERROR("Failed to open shard file '%s'", path);
+        return false;
+    }
+
+    if (fseek(fp, 0, SEEK_END) != 0)
+    {
+        fclose(fp);
+        return false;
+    }
+
+    long size = ftell(fp);
+    if (size <= 0)
+    {
+        fclose(fp);
+        return false;
+    }
+    rewind(fp);
+
+    uint8_t *buf = malloc((size_t)size);
+    if (!buf)
+    {
+        fclose(fp);
+        return false;
+    }
+
+    size_t nread = fread(buf, 1, (size_t)size, fp);
+    fclose(fp);
+
+    if (nread != (size_t)size)
+    {
+        free(buf);
+        return false;
+    }
+
+    bool ok = maui_pool_parse(out_pool, buf, (size_t)size);
+    free(buf);
+    return ok;
+}
+
+static bool init_pool_from_target(maui_pool_t *pool, const maui_cfg_t *cfg)
+{
+    if (!maui_pool_init(pool, cfg->target, cfg->ports))
+    {
+        LOG_ERROR("Failed to initialize pool");
+        return false;
+    }
+
+    if (!maui_pool_exclude_reserved(pool))
+    {
+        LOG_ERROR("Failed to exclude reserved RFC ranges");
+        return false;
+    }
+
+    for (size_t i = 0; i < cfg->exclude_count; i++)
+    {
+        if (!maui_pool_exclude(pool, cfg->excludes[i]))
+        {
+            LOG_ERROR("Failed to exclude '%s'", cfg->excludes[i]);
+            return false;
+        }
+    }
+
+    return true;
+}
+
+static int dump_shards(const maui_cfg_t *cfg)
+{
+    maui_pool_t pool = {0};
+    if (!init_pool_from_target(&pool, cfg))
+    {
+        maui_pool_clear(&pool);
+        return 1;
+    }
+
+    maui_shard_list_t shards = {0};
+    if (maui_pool_into_shards(&pool, cfg->shards, &shards) == 0)
+    {
+        LOG_ERROR("Failed to dump shards");
+        maui_pool_clear(&pool);
+        return 1;
+    }
+
+    for (size_t i = 0; i < shards.count; i++)
+    {
+        char path[64];
+        snprintf(path, sizeof(path), "shard_%zu.maui", i);
+
+        FILE *fp = fopen(path, "wb");
+        if (!fp)
+        {
+            LOG_ERROR("Failed to open shard output '%s'", path);
+            maui_pool_shards_clear(&shards);
+            maui_pool_clear(&pool);
+            return 1;
+        }
+
+        bool wrote_all = fwrite(shards.items[i].data, 1, shards.items[i].len, fp) == shards.items[i].len;
+        bool closed = fclose(fp) == 0;
+        if (!wrote_all || !closed)
+        {
+            LOG_ERROR("Failed to write shard output '%s'", path);
+            remove(path);
+            maui_pool_shards_clear(&shards);
+            maui_pool_clear(&pool);
+            return 1;
+        }
+
+        LOG_INFO("Wrote shard %zu/%zu to '%s' (%" PRIu32 " bytes)",
+                 i + 1, shards.count, path, shards.items[i].len);
+    }
+
+    maui_pool_shards_clear(&shards);
+    maui_pool_clear(&pool);
+    return 0;
+}
+
+static void on_packet_sent(uint32_t addr, uint16_t port, void *ud)
+{
+    (void)ud;
+    LOG_TRACE("Sent probe to " MAUI_IP_FMT ":%u", MAUI_IP_ARG(addr), (unsigned int)port);
+}
+
+static void on_packet_recv(uint32_t addr, uint16_t port, bool open, void *ud)
+{
+    (void)ud;
+    if (open)
+    {
+        LOG_INFO("OPEN " MAUI_IP_FMT ":%u", MAUI_IP_ARG(addr), (unsigned int)port);
+    }
+}
+
+static int maui_start_scan(const maui_cfg_t *cfg)
+{
+    maui_route_t route = {0};
+    if (!maui_load_eth_route(&route))
+    {
+        LOG_ERROR("Failed to load default Ethernet route");
+        return 1;
+    }
+
+    LOG_INFO("Loaded default Ethernet route:\n" MAUI_ROUTE_FMT, MAUI_ROUTE_ARG_N(route));
+
+    maui_pool_t pool = {0};
+    if (cfg->target)
+    {
+        if (!init_pool_from_target(&pool, cfg))
+        {
+            maui_pool_clear(&pool);
+            return 1;
+        }
+    }
+    else
+    {
+        if (!load_shard_file(cfg->shard, &pool))
+        {
+            LOG_ERROR("Failed to load shard file '%s'", cfg->shard);
+            maui_pool_clear(&pool);
+            return 1;
+        }
+    }
+
+    LOG_INFO("Includes local IP " MAUI_IP_FMT "/32: %s",
+             MAUI_IP_ARG(route.self.ipv4),
+             maui_pool_includes(&pool, route.self.ipv4, 32) ? "yes" : "no");
+
+    if (cfg->dry_run)
+    {
+        LOG_INFO("Dry run enabled (%" PRIu64 " total targets); exiting before scan",
+                 pool.total_targets);
+        maui_pool_clear(&pool);
+        return 0;
+    }
+
+    maui_mux_t mux = {
+        .route      = route,
+        .pcap_batch = cfg->pcap_batch,
+        .rate_pps   = cfg->rate_pps,
+        .sport      = cfg->sport,
+        .pool       = &pool,
+        .on_sent    = on_packet_sent,
+        .on_sent_ud = NULL,
+        .on_recv    = on_packet_recv,
+        .on_recv_ud = NULL,
+    };
+
+    if (maui_mux_start(&mux) != 0)
+    {
+        LOG_ERROR("Failed to start mux");
+        maui_pool_clear(&pool);
+        return 1;
+    }
+
+    int tx_rc = maui_mux_wait_tx(&mux);
+    maui_mux_stop(&mux);
+    int rx_rc = maui_mux_wait_rx(&mux);
+    maui_mux_close(&mux);
+
+    maui_pool_clear(&pool);
+    return (tx_rc == 0 && rx_rc == 0) ? 0 : 1;
+}
+
+int main(int argc, char **argv)
+{
+    maui_cfg_t cfg = {0};
+    maui_cfg_parse(&cfg, argc, argv);
+
+    setup_logger(&cfg);
+
+    int rc = 1;
+    switch (cfg.cmd)
+    {
+        case MAUI_CMD_DUMP:
+            rc = dump_shards(&cfg);
+            break;
+
+        case MAUI_CMD_TEST:
+            rc = Test_Main();
+            break;
+
+        case MAUI_CMD_SCAN:
+            rc = maui_start_scan(&cfg);
+            break;
+    }
+
+    maui_cfg_free(&cfg);
+    logger_destroy();
+    return rc;
+}

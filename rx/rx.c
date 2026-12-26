@@ -18,7 +18,7 @@ void maui_rx_set_state(maui_rx_handle_t *rx, maui_rx_state_t state, maui_rx_erro
 
 bool maui_rx_check_stop(maui_rx_handle_t *rx)
 {
-	if (atomic_load_explicit(&rx->stop, memory_order_acquire))
+	if (rx && rx->stop && atomic_load_explicit(rx->stop, memory_order_acquire))
 	{
 		maui_rx_set_state(rx, MAUI_RX_STATE_INTERRUPTED, MAUI_RX_SUCCESS);
 		return true;
@@ -32,12 +32,13 @@ maui_rx_error_t maui_rx_init(
 	const maui_route_t *route,
 	uint16_t            sport,
 	maui_stats_t       *stats,
+	atomic_bool        *stop,
 	maui_rx_callback_t  on_recv,
 	void               *on_recv_ud)
 {
 	LOG_TRACE("Initializing RX handle on source port %" PRIu16, sport);
 
-	if (!rx || !route || !stats || sport == 0)
+	if (!rx || !route || !stats || !stop || sport == 0)
 	{
 		LOG_ERROR("Cannot initialize RX handle: required argument is null or zero");
 		return MAUI_RX_ERROR_INVALID_ARG;
@@ -48,12 +49,12 @@ maui_rx_error_t maui_rx_init(
 	rx->route      = *route;
 	rx->sport      = sport;
 	rx->stats      = stats;
+	rx->stop       = stop;
 	rx->on_recv    = on_recv;
 	rx->on_recv_ud = on_recv_ud;
 
 	atomic_init(&rx->state, MAUI_RX_STATE_READY);
 	atomic_init(&rx->err, MAUI_RX_SUCCESS);
-	atomic_init(&rx->stop, false);
 
 	LOG_TRACE("Creating RX mutex");
 	if (!maui_mutex_init(&rx->rx_lock))
@@ -114,13 +115,13 @@ maui_rx_error_t maui_rx_start(maui_rx_handle_t *rx)
 
 maui_rx_error_t maui_rx_stop(maui_rx_handle_t *rx)
 {
-	if (!rx)
+	if (!rx || !rx->stop)
 	{
 		return MAUI_RX_ERROR_INVALID_ARG;
 	}
 
 	LOG_TRACE("Signaling RX worker thread to stop");
-	atomic_store_explicit(&rx->stop, true, memory_order_release);
+	atomic_store_explicit(rx->stop, true, memory_order_release);
 	return MAUI_RX_SUCCESS;
 }
 
@@ -132,7 +133,7 @@ maui_rx_error_t maui_rx_wait(maui_rx_handle_t *rx)
 	}
 
 	LOG_TRACE("Waiting for RX worker thread to finish");
-	if (!maui_thread_join(&rx->thread))
+	if (!maui_thread_join(rx->thread, NULL))
 	{
 		LOG_ERROR("Failed to join RX worker thread");
 		maui_rx_set_state(rx, MAUI_RX_STATE_ERROR, MAUI_RX_ERROR_THREAD_JOIN);

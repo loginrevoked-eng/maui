@@ -1,4 +1,5 @@
 #include "rx.h"
+#include "../stats.h"
 
 #include "log.h"
 

@@ -28,16 +28,16 @@ static u64 maui_val_hash(const maui_val_t *v)
     case MAUI_VAL_BOOL:
         return seed ^ maui_fnv1a_bytes(&v->as.b, sizeof(v->as.b));
     case MAUI_VAL_I32:
-        return seed ^ maui_fnv1a_bytes(&v->as.i32_v, sizeof(v->as.i32_v));
+        return seed ^ maui_fnv1a_bytes(&v->as.i32, sizeof(v->as.i32));
     case MAUI_VAL_I64:
-        return seed ^ maui_fnv1a_bytes(&v->as.i64_v, sizeof(v->as.i64_v));
+        return seed ^ maui_fnv1a_bytes(&v->as.i64, sizeof(v->as.i64));
     case MAUI_VAL_U32:
-        return seed ^ maui_fnv1a_bytes(&v->as.u32_v, sizeof(v->as.u32_v));
+        return seed ^ maui_fnv1a_bytes(&v->as.u32, sizeof(v->as.u32));
     case MAUI_VAL_U64:
-        return seed ^ maui_fnv1a_bytes(&v->as.u64_v, sizeof(v->as.u64_v));
+        return seed ^ maui_fnv1a_bytes(&v->as.u64, sizeof(v->as.u64));
     case MAUI_VAL_F64:
     {
-        f64 norm = (v->as.f64_v == 0.0) ? 0.0 : v->as.f64_v;
+        f64 norm = (v->as.f64 == 0.0) ? 0.0 : v->as.f64;
         return seed ^ maui_fnv1a_bytes(&norm, sizeof(norm));
     }
     case MAUI_VAL_STR:
@@ -64,15 +64,15 @@ static bool maui_val_eq(const maui_val_t *a, const maui_val_t *b)
     case MAUI_VAL_BOOL:
         return a->as.b == b->as.b;
     case MAUI_VAL_I32:
-        return a->as.i32_v == b->as.i32_v;
+        return a->as.i32 == b->as.i32;
     case MAUI_VAL_I64:
-        return a->as.i64_v == b->as.i64_v;
+        return a->as.i64 == b->as.i64;
     case MAUI_VAL_U32:
-        return a->as.u32_v == b->as.u32_v;
+        return a->as.u32 == b->as.u32;
     case MAUI_VAL_U64:
-        return a->as.u64_v == b->as.u64_v;
+        return a->as.u64 == b->as.u64;
     case MAUI_VAL_F64:
-        return a->as.f64_v == b->as.f64_v;
+        return a->as.f64 == b->as.f64;
     case MAUI_VAL_STR:
         if (!a->as.str || !b->as.str)
         {
@@ -549,7 +549,7 @@ bool maui_set_pop_i32(maui_set_t *s, i32 *out)
 {
     const maui_val_t *v = maui_set_last_const(s);
     if (!v || v->kind != MAUI_VAL_I32) return false;
-    if (out) *out = v->as.i32_v;
+    if (out) *out = v->as.i32;
     return maui_set_pop(s, NULL);
 }
 
@@ -557,7 +557,7 @@ bool maui_set_pop_i64(maui_set_t *s, i64 *out)
 {
     const maui_val_t *v = maui_set_last_const(s);
     if (!v || v->kind != MAUI_VAL_I64) return false;
-    if (out) *out = v->as.i64_v;
+    if (out) *out = v->as.i64;
     return maui_set_pop(s, NULL);
 }
 
@@ -565,7 +565,7 @@ bool maui_set_pop_u32(maui_set_t *s, u32 *out)
 {
     const maui_val_t *v = maui_set_last_const(s);
     if (!v || v->kind != MAUI_VAL_U32) return false;
-    if (out) *out = v->as.u32_v;
+    if (out) *out = v->as.u32;
     return maui_set_pop(s, NULL);
 }
 
@@ -573,7 +573,7 @@ bool maui_set_pop_u64(maui_set_t *s, u64 *out)
 {
     const maui_val_t *v = maui_set_last_const(s);
     if (!v || v->kind != MAUI_VAL_U64) return false;
-    if (out) *out = v->as.u64_v;
+    if (out) *out = v->as.u64;
     return maui_set_pop(s, NULL);
 }
 
@@ -581,7 +581,7 @@ bool maui_set_pop_f64(maui_set_t *s, f64 *out)
 {
     const maui_val_t *v = maui_set_last_const(s);
     if (!v || v->kind != MAUI_VAL_F64) return false;
-    if (out) *out = v->as.f64_v;
+    if (out) *out = v->as.f64;
     return maui_set_pop(s, NULL);
 }
 

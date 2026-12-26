@@ -1,8 +1,10 @@
 #include "log.h"
 
 #include <stdarg.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 static struct {
     log_sink_t          sinks[LOGGER_MAX_SINKS];
@@ -21,6 +23,61 @@ static const char *basename_path(const char *path)
     const char *fslash = strrchr(path, '/');
     if (fslash && (!slash || fslash > slash)) slash = fslash;
     return slash ? slash + 1 : path;
+}
+
+static void format_filename_ts(char *buf, size_t buf_size)
+{
+    time_t now = time(NULL);
+    struct tm tm_now;
+#if defined(_WIN32)
+    localtime_s(&tm_now, &now);
+#else
+    localtime_r(&now, &tm_now);
+#endif
+    snprintf(buf, buf_size, "%02d-%02d-%02d-%02d-%02d-%02d",
+             tm_now.tm_year % 100,
+             tm_now.tm_mon + 1,
+             tm_now.tm_mday,
+             tm_now.tm_hour,
+             tm_now.tm_min,
+             tm_now.tm_sec);
+}
+
+static char *expand_path_ts(const char *path)
+{
+    if (!path) return NULL;
+
+    const char *token = "{ts}";
+    const size_t token_len = 4;
+
+    char ts[32];
+    format_filename_ts(ts, sizeof(ts));
+    size_t ts_len = strlen(ts);
+
+    size_t count = 0;
+    const char *p = path;
+    while ((p = strstr(p, token)) != NULL) {
+        count++;
+        p += token_len;
+    }
+
+    size_t path_len = strlen(path);
+    size_t out_len = path_len + count * (ts_len - token_len);
+    char *out = (char *)malloc(out_len + 1);
+    if (!out) return NULL;
+
+    const char *src = path;
+    char *dst = out;
+    while ((p = strstr(src, token)) != NULL) {
+        size_t chunk = (size_t)(p - src);
+        memcpy(dst, src, chunk);
+        dst += chunk;
+        memcpy(dst, ts, ts_len);
+        dst += ts_len;
+        src = p + token_len;
+    }
+    strcpy(dst, src);
+    return out;
 }
 
 void logger_init(void)
@@ -250,8 +307,12 @@ log_sink_t log_file_sink(log_file_sink_ctx_t *ctx, log_level_t level, const char
 {
     if (ctx) {
         memset(ctx, 0, sizeof(*ctx));
-        if (path && log_platform_create_parent_dirs(path)) {
-            ctx->fp = fopen(path, append ? "a" : "w");
+        char *resolved_path = expand_path_ts(path);
+        if (resolved_path) {
+            if (log_platform_create_parent_dirs(resolved_path)) {
+                ctx->fp = fopen(resolved_path, append ? "a" : "w");
+            }
+            free(resolved_path);
         }
     }
     return (log_sink_t){

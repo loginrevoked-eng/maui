@@ -1,8 +1,36 @@
 #include "mux.h"
 
 #include <inttypes.h>
+#include <signal.h>
+#include <stdatomic.h>
 #include <string.h>
 #include "log.h"
+
+static atomic_bool s_stop = ATOMIC_VAR_INIT(false);
+
+static void maui_mux_default_sig_handler(int sig)
+{
+	LOG_WARN("Received signal %d, stopping mux...", sig);
+	atomic_store_explicit(&s_stop, true, memory_order_release);
+}
+
+static int maui_mux_add_default_sigcb(void)
+{
+	if (signal(SIGINT, maui_mux_default_sig_handler) == SIG_ERR)
+	{
+		LOG_ERROR("Failed to register SIGINT handler");
+		return -1;
+	}
+
+	if (signal(SIGTERM, maui_mux_default_sig_handler) == SIG_ERR)
+	{
+		LOG_ERROR("Failed to register SIGTERM handler");
+		return -1;
+	}
+
+	LOG_DEBUG("Registered default signal callbacks (SIGINT, SIGTERM) for mux");
+	return 0;
+}
 
 int maui_mux_start(maui_mux_t *mux)
 {
@@ -16,7 +44,12 @@ int maui_mux_start(maui_mux_t *mux)
 	memset(&mux->tx, 0, sizeof(mux->tx));
 	memset(&mux->rx, 0, sizeof(mux->rx));
 
-	atomic_init(&mux->stop, false);
+	atomic_store_explicit(&s_stop, false, memory_order_release);
+
+	if (maui_mux_add_default_sigcb() != 0)
+	{
+		return -1;
+	}
 
 	if (!maui_mutex_init(&mux->mux_lock))
 	{
@@ -29,6 +62,7 @@ int maui_mux_start(maui_mux_t *mux)
 		&mux->route,
 		mux->sport,
 		&mux->stats,
+		&s_stop,
 		mux->on_recv,
 		mux->on_recv_ud
 	);
@@ -47,6 +81,7 @@ int maui_mux_start(maui_mux_t *mux)
 		mux->rate_pps,
 		mux->pool,
 		&mux->stats,
+		&s_stop,
 		mux->on_sent,
 		mux->on_sent_ud
 	);
@@ -91,7 +126,7 @@ void maui_mux_stop(maui_mux_t *mux)
 		return;
 	}
 
-	atomic_store_explicit(&mux->stop, true, memory_order_release);
+	atomic_store_explicit(&s_stop, true, memory_order_release);
 	maui_tx_stop(&mux->tx);
 	maui_rx_stop(&mux->rx);
 }

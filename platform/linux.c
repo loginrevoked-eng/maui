@@ -1,6 +1,12 @@
+#if !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #if defined(__linux__)
 
 #include "platform.h"
+
+#include <time.h>
 
 bool maui_mutex_init(maui_mutex_t *mtx)
 {
@@ -33,6 +39,14 @@ bool maui_thread_create(maui_thread_t *thr, maui_thread_fn fn, void *arg)
 bool maui_thread_join(maui_thread_t thr, void **ret)
 {
 	return pthread_join(thr, ret) == 0;
+}
+
+uint64_t maui_now_ns(void)
+{
+	struct timespec ts;
+	if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0)
+		return 0;
+	return (uint64_t)ts.tv_sec * 1000000000ULL + (uint64_t)ts.tv_nsec;
 }
 
 #endif

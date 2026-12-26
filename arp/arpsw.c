@@ -49,19 +49,19 @@ static void *arp_rx_worker(void *arg)
     maui_arp_sweep_handle_t *h = (maui_arp_sweep_handle_t *)arg;
 
     while (atomic_load_explicit(&h->running, memory_order_acquire)) {
-        const uint8_t *data = NULL;
-        size_t len = 0;
+        struct pcap_pkthdr *hdr = NULL;
+        const u_char *data = NULL;
 
-        maui_raw_pcap_status_t st = maui_raw_pcap_recv(h->pcap, &data, &len);
-        if (st == MAUI_RAW_PCAP_TIMEOUT) {
+        int st = pcap_next_ex(h->pcap, &hdr, &data);
+        if (st == 0) {
             continue;
         }
-        if (st != MAUI_RAW_PCAP_OK) {
+        if (st != 1 || !hdr || !data) {
             break;
         }
 
         maui_arp_packet_t pkt;
-        if (maui_arp_from_wire(&pkt, data, len, MAUI_ARP_OP_REPLY) != 0) {
+        if (maui_arp_from_wire(&pkt, data, hdr->caplen, MAUI_ARP_OP_REPLY) != 0) {
             continue;
         }
 
@@ -100,19 +100,38 @@ int maui_arp_sweep_init(maui_arp_sweep_handle_t *h, const maui_route_t *route, m
 
     memset(h, 0, sizeof(*h));
 
-    h->pcap = maui_raw_pcap_open(route->iface, "arp", route->netmask, MAUI_ARP_SNAPLEN, MAUI_ARP_TIMEOUT_MS);
+    char errbuf[PCAP_ERRBUF_SIZE] = {0};
+    h->pcap = pcap_open_live(route->iface, MAUI_ARP_SNAPLEN, 0, MAUI_ARP_TIMEOUT_MS, errbuf);
     if (!h->pcap) {
+        LOG_ERROR("Failed to open pcap on %s: %s", route->iface, errbuf);
         return 1;
     }
 
+    struct bpf_program fp;
+    if (pcap_compile(h->pcap, &fp, "arp", 1, (bpf_u_int32)route->self.netmask) != 0) {
+        LOG_ERROR("Failed to compile ARP BPF filter: %s", pcap_geterr(h->pcap));
+        pcap_close(h->pcap);
+        h->pcap = NULL;
+        return 1;
+    }
+
+    if (pcap_setfilter(h->pcap, &fp) != 0) {
+        LOG_ERROR("Failed to attach ARP BPF filter: %s", pcap_geterr(h->pcap));
+        pcap_freecode(&fp);
+        pcap_close(h->pcap);
+        h->pcap = NULL;
+        return 1;
+    }
+    pcap_freecode(&fp);
+
     if (!maui_mutex_init(&h->tx_lock)) {
-        maui_raw_pcap_close(h->pcap);
+        pcap_close(h->pcap);
         h->pcap = NULL;
         return 1;
     }
 
     uint32_t src_ip_be = htonl(route->self.ipv4);
-    uint32_t netmask_be = htonl(route->netmask);
+    uint32_t netmask_be = htonl(route->self.netmask);
     memcpy(h->src_mac, route->self.mac, 6);
     memcpy(h->src_ip, &src_ip_be, 4);
     memcpy(h->netmask, &netmask_be, 4);
@@ -127,7 +146,7 @@ int maui_arp_sweep_init(maui_arp_sweep_handle_t *h, const maui_route_t *route, m
     if (!maui_thread_create(&h->rx_thread, arp_rx_worker, h)) {
         LOG_ERROR("Failed to spawn ARP RX worker thread on %s", route->iface);
         maui_mutex_destroy(&h->tx_lock);
-        maui_raw_pcap_close(h->pcap);
+        pcap_close(h->pcap);
         h->pcap = NULL;
         return 1;
     }
@@ -143,11 +162,11 @@ void maui_arp_sweep_destroy(maui_arp_sweep_handle_t *h)
     }
 
     atomic_store_explicit(&h->running, false, memory_order_release);
-    maui_raw_pcap_break(h->pcap);
+    pcap_breakloop(h->pcap);
     (void)maui_thread_join(h->rx_thread, NULL);
 
     maui_mutex_destroy(&h->tx_lock);
-    maui_raw_pcap_close(h->pcap);
+    pcap_close(h->pcap);
     memset(h, 0, sizeof(*h));
 }
 
@@ -171,10 +190,10 @@ int maui_arp_broadcast(maui_arp_sweep_handle_t *h, uint32_t ip)
     }
 
     maui_mutex_lock(&h->tx_lock);
-    bool ok = maui_raw_pcap_send(h->pcap, (const uint8_t *)&pkt, sizeof(pkt));
+    int rc = pcap_sendpacket(h->pcap, (const u_char *)&pkt, (int)sizeof(pkt));
     maui_mutex_unlock(&h->tx_lock);
 
-    if (!ok) {
+    if (rc != 0) {
         return 1;
     }
 

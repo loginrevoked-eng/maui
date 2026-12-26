@@ -1,4 +1,5 @@
 #include "rx.h"
+#include "../stats.h"
 
 static inline uint64_t maui_rx_pack_portip(uint32_t addr, uint16_t port)
 {

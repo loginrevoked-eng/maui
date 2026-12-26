@@ -172,6 +172,8 @@ static int maui_start_scan(const maui_cfg_t *cfg)
         return 1;
     }
 
+    maui_route_t host_route = route;
+    maui_route_ntoh(&route, &host_route);
     LOG_INFO("Loaded default Ethernet route:\n" MAUI_ROUTE_FMT, MAUI_ROUTE_ARG_N(route));
 
     maui_pool_t pool = {0};
@@ -194,8 +196,8 @@ static int maui_start_scan(const maui_cfg_t *cfg)
     }
 
     LOG_INFO("Includes local IP " MAUI_IP_FMT "/32: %s",
-             MAUI_IP_ARG(route.self.ipv4),
-             maui_pool_includes(&pool, route.self.ipv4, 32) ? "yes" : "no");
+             MAUI_IP_ARG(host_route.self.ipv4),
+             maui_pool_includes(&pool, host_route.self.ipv4, UINT32_MAX) ? "yes" : "no");
 
     if (cfg->dry_run)
     {
@@ -206,7 +208,7 @@ static int maui_start_scan(const maui_cfg_t *cfg)
     }
 
     maui_mux_t mux = {
-        .route      = route,
+        .route      = host_route,
         .pcap_batch = cfg->pcap_batch,
         .rate_pps   = cfg->rate_pps,
         .sport      = cfg->sport,

@@ -1,4 +1,4 @@
-#include "pcap.h"
+#include "pktcap.h"
 #include "cookie.h"
 #include "log.h"
 

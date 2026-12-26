@@ -1,5 +1,5 @@
-#ifndef MAUI_PCAP_H
-#define MAUI_PCAP_H
+#ifndef MAUI_PKTCAP_H
+#define MAUI_PKTCAP_H
 
 #include <stddef.h>
 #include <stdint.h>

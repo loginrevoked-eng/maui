@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "../stats.h"
-#include "../pcap/pcap.h"
+#include "../pcap/pktcap.h"
 #include "containers/map.h"
 #include "../platform/platform.h"
 #include "pool.h"

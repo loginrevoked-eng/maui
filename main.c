@@ -311,7 +311,10 @@ static int maui_start_scan(const maui_cfg_t *cfg)
 
     while (!atomic_load_explicit(&s_stop, memory_order_acquire))
     {
-        if (atomic_load_explicit(&mux.tx.done, memory_order_acquire))
+        maui_tx_state_t tx_state = (maui_tx_state_t)atomic_load_explicit(&mux.tx.state, memory_order_acquire);
+        if (tx_state == MAUI_TX_STATE_ADDRESS_POOL_EXHAUSTED ||
+            tx_state == MAUI_TX_STATE_INTERRUPTED ||
+            tx_state == MAUI_TX_STATE_ERROR)
         {
             break;
         }

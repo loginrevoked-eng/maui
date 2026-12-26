@@ -4,11 +4,9 @@ DEPFLAGS  = -MMD -MP
 ifeq ($(OS),Windows_NT)
 	NPCAP_SDK ?= ../../../npcap/npcap-sdk-1.17
 	override CFLAGS += -I$(NPCAP_SDK)/Include
-else
-	override CFLAGS += -D_DEFAULT_SOURCE
 endif
 
-override CFLAGS += -std=c11 -O2 -Wall -Wextra -Wpedantic -I../log -I../route
+override CFLAGS += -D_DEFAULT_SOURCE -std=c11 -O2 -Wall -Wextra -Wpedantic -I../log -I../route
 
 BUILD_DIR = build
 SRCS      = arpsw.c pkt.c brdcstwin32.c brdcstposix.c pcapux.c pcapw32.c

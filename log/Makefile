@@ -1,5 +1,5 @@
 CC        = gcc
-CFLAGS    = -std=c11 -D_POSIX_C_SOURCE=200809L -O2 -Wall -Wextra -Wpedantic
+CFLAGS    = -D_DEFAULT_SOURCE -std=c11 -D_POSIX_C_SOURCE=200809L -O2 -Wall -Wextra -Wpedantic
 DEPFLAGS  = -MMD -MP
 
 BUILD_DIR = build

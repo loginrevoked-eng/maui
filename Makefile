@@ -1,5 +1,5 @@
 CC          = gcc
-CFLAGS      = -std=c11 -O2 -Wall -Wextra -Wpedantic \
+CFLAGS      = -D_DEFAULT_SOURCE -std=c11 -O2 -Wall -Wextra -Wpedantic \
               -I. -Ipool -Ilog -Iroute -Iarp -Icontainers -Irx -Itx
 LDFLAGS     =
 DEPFLAGS    = -MMD -MP
@@ -18,8 +18,6 @@ BUILD_DIR   = build
 
 SUBDIRS     = platform pool log route arp containers pcap rx tx tests
 MODULE_DIRS = platform pool log route arp containers pcap rx tx
-SUBDIR_OBJS = $(wildcard $(addsuffix /build/*.o,$(MODULE_DIRS)))
-TEST_OBJS   = $(wildcard tests/build/*.o)
 
 SRCS        = main.c cfg.c mux.c
 OBJS        = $(SRCS:%.c=$(BUILD_DIR)/%.o)
@@ -27,10 +25,10 @@ DEPS        = $(OBJS:.o=.d)
 
 .PHONY: all clean subdirs
 
-all: subdirs $(TARGET)
+all: $(TARGET)
 
-$(TARGET): $(OBJS) $(SUBDIR_OBJS) $(TEST_OBJS)
-	$(CC) $(OBJS) $(SUBDIR_OBJS) $(TEST_OBJS) $(LDFLAGS) -o $@
+$(TARGET): subdirs $(OBJS)
+	$(CC) $(OBJS) $(foreach dir,$(MODULE_DIRS),$(wildcard $(dir)/build/*.o)) $(wildcard tests/build/*.o) $(LDFLAGS) -o $@
 
 subdirs:
 	@for dir in $(SUBDIRS); do \

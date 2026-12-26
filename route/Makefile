@@ -1,5 +1,5 @@
 CC       ?= gcc
-CFLAGS   ?= -std=c11 -O2 -Wall -Wextra -Wpedantic -I../arp
+CFLAGS   ?= -D_DEFAULT_SOURCE -std=c11 -O2 -Wall -Wextra -Wpedantic -I../arp
 DEPFLAGS  = -MMD -MP
 
 BUILD_DIR = build
@@ -7,7 +7,7 @@ ifeq ($(OS),Windows_NT)
 PLAT_SRC  = pwin32.c
 else
 PLAT_SRC  = pposix.c
-CFLAGS   += -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=200809L
+CFLAGS   += -D_POSIX_C_SOURCE=200809L
 endif
 
 SRCS      = route.c $(PLAT_SRC)

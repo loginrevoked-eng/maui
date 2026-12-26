@@ -1,5 +1,5 @@
 CC       ?= gcc
-CFLAGS   ?= -std=c11 -O2 -Wall -Wextra -Wpedantic -I.. -I../containers -I../log -I../route
+CFLAGS   ?= -D_DEFAULT_SOURCE -std=c11 -O2 -Wall -Wextra -Wpedantic -I.. -I../containers -I../log -I../route
 DEPFLAGS  = -MMD -MP
 
 BUILD_DIR = build

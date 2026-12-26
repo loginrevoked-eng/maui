@@ -1,5 +1,5 @@
 CC       ?= gcc
-CFLAGS   ?= -std=c11 -O2 -Wall -Wextra -Wpedantic -I.. -I../arp -I../containers -I../log -I../pcap -I../platform -I../pool -I../route -I../rx -I../tx
+CFLAGS   ?= -std=c11 -O2 -Wall -Wextra -Wpedantic -I.. -I../arp -I../containers -I../log -I../platform -I../pool -I../route -I../rx -I../tx
 DEPFLAGS  = -MMD -MP
 
 BUILD_DIR = build

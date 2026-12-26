@@ -1,6 +1,6 @@
 CC          = gcc
 CFLAGS      = -std=c11 -O2 -Wall -Wextra -Wpedantic \
-              -I. -Ipool -Ilog -Iroute -Iarp -Icontainers -Ipcap -Irx -Itx
+              -I. -Ipool -Ilog -Iroute -Iarp -Icontainers -Irx -Itx
 LDFLAGS     =
 DEPFLAGS    = -MMD -MP
 

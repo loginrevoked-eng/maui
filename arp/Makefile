@@ -6,7 +6,7 @@ ifeq ($(OS),Windows_NT)
 	override CFLAGS += -I$(NPCAP_SDK)/Include
 endif
 
-override CFLAGS += -std=c11 -O2 -Wall -Wextra -Wpedantic -I.. -I../log -I../route
+override CFLAGS += -std=c11 -O2 -Wall -Wextra -Wpedantic -I../log -I../route
 
 BUILD_DIR = build
 SRCS      = arpsw.c pkt.c brdcstwin32.c brdcstposix.c pcapux.c pcapw32.c

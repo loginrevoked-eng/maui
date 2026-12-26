@@ -1,7 +1,7 @@
 #ifndef MAUI_ARPSW_H
 #define MAUI_ARPSW_H
 
-#include <pcap.h>
+#include <pcap/pcap.h>
 #include <stdatomic.h>
 #include <stdbool.h>
 #include <stddef.h>

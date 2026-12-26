@@ -1,5 +1,6 @@
 #include "cfg.h"
 #include "mux.h"
+#include "stats.h"
 #include "route/platform.h"
 #include "pool/pool.h"
 #include "pool/deser.h"
@@ -219,7 +220,6 @@ static int maui_start_scan(const maui_cfg_t *cfg)
         .on_recv_ud = NULL,
     };
 
-
     if (maui_mux_start(&mux) != 0)
     {
         LOG_ERROR("Failed to start mux");
@@ -230,8 +230,10 @@ static int maui_start_scan(const maui_cfg_t *cfg)
     int tx_rc = maui_mux_wait_tx(&mux);
     maui_mux_stop(&mux);
     int rx_rc = maui_mux_wait_rx(&mux);
-    maui_mux_close(&mux);
 
+    LOG_INFO("\n" MAUI_STATS_FMT, MAUI_STATS_ARG(&mux.stats));
+
+    maui_mux_close(&mux);
     maui_pool_clear(&pool);
     return (tx_rc == 0 && rx_rc == 0) ? 0 : 1;
 }

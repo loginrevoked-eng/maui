@@ -9,21 +9,17 @@
 #include <stdint.h>
 #include <inttypes.h>
 
-static inline uint32_t maui_bswap32(uint32_t x)
-{
-    return ((x & 0x000000FFU) << 24) |
-           ((x & 0x0000FF00U) << 8)  |
-           ((x & 0x00FF0000U) >> 8)  |
-           ((x & 0xFF000000U) >> 24);
-}
-
 int main(void)
 {
     log_console_sink_ctx_t console_ctx = {0};
-    log_sink_t console_sink = log_console_sink(&console_ctx, true);
+    log_sink_t console_sink = log_console_sink(&console_ctx, LOG_LEVEL_DEBUG, true);
 
-    logger_init(LOG_LEVEL_TRACE);
-    logger_add_sink(&console_sink, LOG_LEVEL_DEBUG);
+    log_file_sink_ctx_t file_ctx = {0};
+    log_sink_t file_sink = log_file_sink(&file_ctx, LOG_LEVEL_TRACE, "logs/maui.log", true);
+
+    logger_init();
+    logger_add_sink(&console_sink);
+    logger_add_sink(&file_sink);
 
     maui_route_t route = {0};
     if (!maui_load_eth_route(&route))
@@ -33,17 +29,9 @@ int main(void)
         return 1;
     }
 
-    uint32_t self_ip = maui_bswap32(route.self.ipv4);
-    uint32_t gw_ip   = maui_bswap32(route.gateway.ipv4);
+    maui_route_ntoh(&route, &route);
 
-    LOG_INFO("Interface: %s | Self: " MAUI_IP_FMT " (%02x:%02x:%02x:%02x:%02x:%02x) | Gateway: " MAUI_IP_FMT " (%02x:%02x:%02x:%02x:%02x:%02x)",
-             route.iface,
-             MAUI_IP_ARG(self_ip),
-             route.self.mac[0], route.self.mac[1], route.self.mac[2],
-             route.self.mac[3], route.self.mac[4], route.self.mac[5],
-             MAUI_IP_ARG(gw_ip),
-             route.gateway.mac[0], route.gateway.mac[1], route.gateway.mac[2],
-             route.gateway.mac[3], route.gateway.mac[4], route.gateway.mac[5]);
+    LOG_INFO("Loaded default Ethernet route:\n" MAUI_ROUTE_FMT, MAUI_ROUTE_ARG(route));
 
     maui_pool_t pool = {0};
 
@@ -55,7 +43,7 @@ int main(void)
     }
 
     char self_cidr[32];
-    snprintf(self_cidr, sizeof(self_cidr), MAUI_IP_FMT "/32", MAUI_IP_ARG(self_ip));
+    snprintf(self_cidr, sizeof(self_cidr), MAUI_IP_FMT "/32", MAUI_IP_ARG(route.self.ipv4));
 
     if (!maui_pool_exclude(&pool, "10.0.0.0/28") ||
         !maui_pool_exclude(&pool, "10.0.0.255") ||
@@ -68,8 +56,8 @@ int main(void)
     }
 
     LOG_INFO("Includes local IP " MAUI_IP_FMT "/32: %s",
-             MAUI_IP_ARG(self_ip),
-             maui_pool_includes(&pool, self_ip, 32) ? "yes" : "no");
+             MAUI_IP_ARG(route.self.ipv4),
+             maui_pool_includes(&pool, route.self.ipv4, 32) ? "yes" : "no");
 
     maui_shard_list_t shards = {0};
     uint32_t shard_count = maui_pool_into_shards(&pool, 4, &shards);

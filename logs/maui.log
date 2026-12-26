@@ -1,0 +1,357 @@
+2026-12-26 12:41:54.604 TRACE pwin32.c:164 (maui_load_eth_route): Starting Windows Ethernet route discovery
+2026-12-26 12:41:54.901 TRACE pwin32.c:16 (maui_win32_fetch_adapters): Allocating initial adapter table buffer of 15000 bytes
+2026-12-26 12:41:54.916 TRACE pwin32.c:51 (maui_win32_fetch_adapters): Successfully fetched Windows network adapter list
+2026-12-26 12:41:54.932 TRACE pwin32.c:102 (maui_win32_find_eth_adapter): Scanning adapters for an active Ethernet interface with a default gateway
+2026-12-26 12:41:54.932 TRACE pwin32.c:113 (maui_win32_find_eth_adapter): Inspecting active Ethernet adapter {31D4F89F-7DA4-4032-99FB-F1395E6F1C81}
+2026-12-26 12:41:54.948 TRACE pwin32.c:75 (maui_win32_extract_unicast_ipv4): Extracted local IPv4 address with prefix length 25
+2026-12-26 12:41:54.948 TRACE pwin32.c:127 (maui_win32_find_eth_adapter): Selected Ethernet interface \Device\NPF_{31D4F89F-7DA4-4032-99FB-F1395E6F1C81}
+2026-12-26 12:41:54.964 TRACE pwin32.c:91 (maui_win32_extract_gateway_ipv4): Found IPv4 default gateway entry on adapter
+2026-12-26 12:41:54.964 TRACE pwin32.c:143 (maui_win32_fill_gateway): Broadcasting ARP request to resolve gateway hardware address
+2026-12-26 12:41:54.994 TRACE pwin32.c:151 (maui_win32_fill_gateway): Resolved gateway hardware address successfully
+2026-12-26 12:41:55.776 TRACE pwin32.c:176 (maui_load_eth_route): Windows Ethernet route discovery succeeded
+2026-12-26 12:41:55.964 INFO  main.c:34 (main): Loaded default Ethernet route:
+Device  : \Device\NPF_{31D4F89F-7DA4-4032-99FB-F1395E6F1C81}
+  Subnet  : 255.255.255.128
+  Local   : 10.6.52.99 [28:6e:d4:8a:27:cf]
+  Gateway : 10.6.52.1 [7c:a2:3e:e3:6b:08]
+
+2026-12-26 12:41:55.979 DEBUG pool.c:443 (maui_pool_init): Initialized target pool for '10.0.0.0/24' (10.0.0.0 - 10.0.0.255) across 6 port(s) with seed 0xabbb2ee2c2f5b59d
+2026-12-26 12:41:56.183 DEBUG pool.c:487 (maui_pool_exclude): Added exclusion '10.0.0.0/28' (10.0.0.0 - 10.0.0.15)
+2026-12-26 12:41:56.307 DEBUG pool.c:487 (maui_pool_exclude): Added exclusion '10.0.0.255' (10.0.0.255 - 10.0.0.255)
+2026-12-26 12:41:56.307 DEBUG pool.c:487 (maui_pool_exclude): Added exclusion '10.6.52.99/32' (10.6.52.99 - 10.6.52.99)
+2026-12-26 12:41:56.385 DEBUG pool.c:258 (restore_ranges): Compiled scan pool into 1 active range(s) covering 239 IPs x 6 port(s) = 1434 targets
+2026-12-26 12:41:56.416 INFO  main.c:58 (main): Includes local IP 10.6.52.99/32: no
+2026-12-26 12:41:56.416 DEBUG shard.c:176 (maui_pool_into_shards): Serialized shard 1/4 in memory (56 bytes, 360 targets)
+2026-12-26 12:41:56.416 DEBUG shard.c:176 (maui_pool_into_shards): Serialized shard 2/4 in memory (56 bytes, 360 targets)
+2026-12-26 12:41:56.464 DEBUG shard.c:176 (maui_pool_into_shards): Serialized shard 3/4 in memory (56 bytes, 360 targets)
+2026-12-26 12:41:56.479 DEBUG shard.c:176 (maui_pool_into_shards): Serialized shard 4/4 in memory (56 bytes, 354 targets)
+2026-12-26 12:41:56.604 TRACE pool.c:395 (blackrock_permute): Permuted index 0 -> 168 (1 cycle walks)
+2026-12-26 12:41:56.604 TRACE pool.c:556 (maui_pool_next): Next target 0/360 -> 10.0.0.44:22
+2026-12-26 12:41:56.682 INFO  main.c:94 (main): Shard 0 sample: 10.0.0.44:22
+2026-12-26 12:41:56.729 TRACE pool.c:395 (blackrock_permute): Permuted index 1 -> 240 (1 cycle walks)
+2026-12-26 12:41:56.744 TRACE pool.c:556 (maui_pool_next): Next target 1/360 -> 10.0.0.56:22
+2026-12-26 12:41:56.791 INFO  main.c:94 (main): Shard 0 sample: 10.0.0.56:22
+2026-12-26 12:41:56.791 TRACE pool.c:395 (blackrock_permute): Permuted index 2 -> 300 (1 cycle walks)
+2026-12-26 12:41:56.979 TRACE pool.c:556 (maui_pool_next): Next target 2/360 -> 10.0.0.66:22
+2026-12-26 12:41:57.369 INFO  main.c:94 (main): Shard 0 sample: 10.0.0.66:22
+2026-12-26 12:41:57.463 TRACE pool.c:395 (blackrock_permute): Permuted index 3 -> 169 (1 cycle walks)
+2026-12-26 12:41:57.479 TRACE pool.c:556 (maui_pool_next): Next target 3/360 -> 10.0.0.44:80
+2026-12-26 12:41:57.479 TRACE pool.c:395 (blackrock_permute): Permuted index 4 -> 102 (1 cycle walks)
+2026-12-26 12:41:57.495 TRACE pool.c:556 (maui_pool_next): Next target 4/360 -> 10.0.0.33:22
+2026-12-26 12:41:57.495 TRACE pool.c:395 (blackrock_permute): Permuted index 5 -> 269 (1 cycle walks)
+2026-12-26 12:41:57.495 TRACE pool.c:556 (maui_pool_next): Next target 5/360 -> 10.0.0.60:8002
+2026-12-26 12:41:57.495 TRACE pool.c:395 (blackrock_permute): Permuted index 6 -> 84 (1 cycle walks)
+2026-12-26 12:41:57.510 TRACE pool.c:556 (maui_pool_next): Next target 6/360 -> 10.0.0.30:22
+2026-12-26 12:41:57.510 TRACE pool.c:395 (blackrock_permute): Permuted index 7 -> 273 (1 cycle walks)
+2026-12-26 12:41:57.510 TRACE pool.c:556 (maui_pool_next): Next target 7/360 -> 10.0.0.61:8000
+2026-12-26 12:41:57.510 TRACE pool.c:395 (blackrock_permute): Permuted index 8 -> 76 (1 cycle walks)
+2026-12-26 12:41:57.526 TRACE pool.c:556 (maui_pool_next): Next target 8/360 -> 10.0.0.28:8001
+2026-12-26 12:41:57.526 TRACE pool.c:395 (blackrock_permute): Permuted index 9 -> 115 (1 cycle walks)
+2026-12-26 12:41:57.541 TRACE pool.c:556 (maui_pool_next): Next target 9/360 -> 10.0.0.35:80
+2026-12-26 12:41:57.541 TRACE pool.c:395 (blackrock_permute): Permuted index 10 -> 44 (1 cycle walks)
+2026-12-26 12:41:57.541 TRACE pool.c:556 (maui_pool_next): Next target 10/360 -> 10.0.0.23:443
+2026-12-26 12:41:57.541 TRACE pool.c:395 (blackrock_permute): Permuted index 11 -> 355 (1 cycle walks)
+2026-12-26 12:41:57.557 TRACE pool.c:556 (maui_pool_next): Next target 11/360 -> 10.0.0.75:80
+2026-12-26 12:41:57.557 TRACE pool.c:395 (blackrock_permute): Permuted index 12 -> 255 (1 cycle walks)
+2026-12-26 12:41:57.573 TRACE pool.c:556 (maui_pool_next): Next target 12/360 -> 10.0.0.58:8000
+2026-12-26 12:41:57.573 TRACE pool.c:395 (blackrock_permute): Permuted index 13 -> 189 (1 cycle walks)
+2026-12-26 12:41:57.573 TRACE pool.c:556 (maui_pool_next): Next target 13/360 -> 10.0.0.47:8000
+2026-12-26 12:41:57.589 TRACE pool.c:395 (blackrock_permute): Permuted index 14 -> 237 (1 cycle walks)
+2026-12-26 12:41:57.589 TRACE pool.c:556 (maui_pool_next): Next target 14/360 -> 10.0.0.55:8000
+2026-12-26 12:41:57.589 TRACE pool.c:395 (blackrock_permute): Permuted index 15 -> 162 (1 cycle walks)
+2026-12-26 12:41:57.589 TRACE pool.c:556 (maui_pool_next): Next target 15/360 -> 10.0.0.43:22
+2026-12-26 12:41:57.604 TRACE pool.c:395 (blackrock_permute): Permuted index 16 -> 93 (1 cycle walks)
+2026-12-26 12:41:57.604 TRACE pool.c:556 (maui_pool_next): Next target 16/360 -> 10.0.0.31:8000
+2026-12-26 12:41:57.604 TRACE pool.c:395 (blackrock_permute): Permuted index 17 -> 56 (1 cycle walks)
+2026-12-26 12:41:57.635 TRACE pool.c:556 (maui_pool_next): Next target 17/360 -> 10.0.0.25:443
+2026-12-26 12:41:57.635 TRACE pool.c:395 (blackrock_permute): Permuted index 18 -> 243 (1 cycle walks)
+2026-12-26 12:41:57.651 TRACE pool.c:556 (maui_pool_next): Next target 18/360 -> 10.0.0.56:8000
+2026-12-26 12:41:57.651 TRACE pool.c:395 (blackrock_permute): Permuted index 19 -> 78 (1 cycle walks)
+2026-12-26 12:41:57.651 TRACE pool.c:556 (maui_pool_next): Next target 19/360 -> 10.0.0.29:22
+2026-12-26 12:41:57.667 TRACE pool.c:395 (blackrock_permute): Permuted index 20 -> 141 (1 cycle walks)
+2026-12-26 12:41:57.667 TRACE pool.c:556 (maui_pool_next): Next target 20/360 -> 10.0.0.39:8000
+2026-12-26 12:41:57.682 TRACE pool.c:395 (blackrock_permute): Permuted index 21 -> 313 (1 cycle walks)
+2026-12-26 12:41:57.682 TRACE pool.c:556 (maui_pool_next): Next target 21/360 -> 10.0.0.68:80
+2026-12-26 12:41:57.760 TRACE pool.c:395 (blackrock_permute): Permuted index 22 -> 126 (1 cycle walks)
+2026-12-26 12:41:57.776 TRACE pool.c:556 (maui_pool_next): Next target 22/360 -> 10.0.0.37:22
+2026-12-26 12:41:57.776 TRACE pool.c:395 (blackrock_permute): Permuted index 23 -> 219 (1 cycle walks)
+2026-12-26 12:41:57.776 TRACE pool.c:556 (maui_pool_next): Next target 23/360 -> 10.0.0.52:8000
+2026-12-26 12:41:57.776 TRACE pool.c:395 (blackrock_permute): Permuted index 24 -> 134 (1 cycle walks)
+2026-12-26 12:41:57.792 TRACE pool.c:556 (maui_pool_next): Next target 24/360 -> 10.0.0.38:443
+2026-12-26 12:41:57.792 TRACE pool.c:395 (blackrock_permute): Permuted index 25 -> 252 (1 cycle walks)
+2026-12-26 12:41:57.792 TRACE pool.c:556 (maui_pool_next): Next target 25/360 -> 10.0.0.58:22
+2026-12-26 12:41:57.807 TRACE pool.c:395 (blackrock_permute): Permuted index 26 -> 7 (1 cycle walks)
+2026-12-26 12:41:57.807 TRACE pool.c:556 (maui_pool_next): Next target 26/360 -> 10.0.0.17:80
+2026-12-26 12:41:57.807 TRACE pool.c:395 (blackrock_permute): Permuted index 27 -> 107 (1 cycle walks)
+2026-12-26 12:41:57.823 TRACE pool.c:556 (maui_pool_next): Next target 27/360 -> 10.0.0.33:8002
+2026-12-26 12:41:57.823 TRACE pool.c:395 (blackrock_permute): Permuted index 28 -> 128 (1 cycle walks)
+2026-12-26 12:41:57.823 TRACE pool.c:556 (maui_pool_next): Next target 28/360 -> 10.0.0.37:443
+2026-12-26 12:41:57.838 TRACE pool.c:395 (blackrock_permute): Permuted index 29 -> 82 (1 cycle walks)
+2026-12-26 12:41:57.838 TRACE pool.c:556 (maui_pool_next): Next target 29/360 -> 10.0.0.29:8001
+2026-12-26 12:41:57.838 TRACE pool.c:395 (blackrock_permute): Permuted index 30 -> 45 (1 cycle walks)
+2026-12-26 12:41:57.869 TRACE pool.c:556 (maui_pool_next): Next target 30/360 -> 10.0.0.23:8000
+2026-12-26 12:41:57.885 TRACE pool.c:395 (blackrock_permute): Permuted index 31 -> 336 (1 cycle walks)
+2026-12-26 12:41:57.885 TRACE pool.c:556 (maui_pool_next): Next target 31/360 -> 10.0.0.72:22
+2026-12-26 12:41:57.885 TRACE pool.c:395 (blackrock_permute): Permuted index 32 -> 356 (1 cycle walks)
+2026-12-26 12:41:57.885 TRACE pool.c:556 (maui_pool_next): Next target 32/360 -> 10.0.0.75:443
+2026-12-26 12:41:57.901 TRACE pool.c:395 (blackrock_permute): Permuted index 33 -> 262 (1 cycle walks)
+2026-12-26 12:41:57.901 TRACE pool.c:556 (maui_pool_next): Next target 33/360 -> 10.0.0.59:8001
+2026-12-26 12:41:57.917 TRACE pool.c:395 (blackrock_permute): Permuted index 34 -> 187 (1 cycle walks)
+2026-12-26 12:41:57.932 TRACE pool.c:556 (maui_pool_next): Next target 34/360 -> 10.0.0.47:80
+2026-12-26 12:41:57.932 TRACE pool.c:395 (blackrock_permute): Permuted index 35 -> 259 (1 cycle walks)
+2026-12-26 12:41:57.948 TRACE pool.c:556 (maui_pool_next): Next target 35/360 -> 10.0.0.59:80
+2026-12-26 12:41:57.948 TRACE pool.c:395 (blackrock_permute): Permuted index 36 -> 36 (1 cycle walks)
+2026-12-26 12:41:57.948 TRACE pool.c:556 (maui_pool_next): Next target 36/360 -> 10.0.0.22:22
+2026-12-26 12:41:57.948 TRACE pool.c:395 (blackrock_permute): Permuted index 37 -> 223 (1 cycle walks)
+2026-12-26 12:41:57.964 TRACE pool.c:556 (maui_pool_next): Next target 37/360 -> 10.0.0.53:80
+2026-12-26 12:41:57.964 TRACE pool.c:395 (blackrock_permute): Permuted index 38 -> 105 (1 cycle walks)
+2026-12-26 12:41:57.964 TRACE pool.c:556 (maui_pool_next): Next target 38/360 -> 10.0.0.33:8000
+2026-12-26 12:41:57.979 TRACE pool.c:395 (blackrock_permute): Permuted index 39 -> 101 (1 cycle walks)
+2026-12-26 12:41:57.979 TRACE pool.c:556 (maui_pool_next): Next target 39/360 -> 10.0.0.32:8002
+2026-12-26 12:41:57.979 TRACE pool.c:395 (blackrock_permute): Permuted index 40 -> 64 (1 cycle walks)
+2026-12-26 12:41:57.995 TRACE pool.c:556 (maui_pool_next): Next target 40/360 -> 10.0.0.26:8001
+2026-12-26 12:41:57.995 TRACE pool.c:395 (blackrock_permute): Permuted index 41 -> 246 (1 cycle walks)
+2026-12-26 12:41:57.995 TRACE pool.c:556 (maui_pool_next): Next target 41/360 -> 10.0.0.57:22
+2026-12-26 12:41:57.995 TRACE pool.c:395 (blackrock_permute): Permuted index 42 -> 14 (1 cycle walks)
+2026-12-26 12:41:58.011 TRACE pool.c:556 (maui_pool_next): Next target 42/360 -> 10.0.0.18:443
+2026-12-26 12:41:58.011 TRACE pool.c:395 (blackrock_permute): Permuted index 43 -> 213 (1 cycle walks)
+2026-12-26 12:41:58.026 TRACE pool.c:556 (maui_pool_next): Next target 43/360 -> 10.0.0.51:8000
+2026-12-26 12:41:58.026 TRACE pool.c:395 (blackrock_permute): Permuted index 44 -> 81 (1 cycle walks)
+2026-12-26 12:41:58.026 TRACE pool.c:556 (maui_pool_next): Next target 44/360 -> 10.0.0.29:8000
+2026-12-26 12:41:58.041 TRACE pool.c:395 (blackrock_permute): Permuted index 45 -> 231 (1 cycle walks)
+2026-12-26 12:41:58.041 TRACE pool.c:556 (maui_pool_next): Next target 45/360 -> 10.0.0.54:8000
+2026-12-26 12:41:58.041 TRACE pool.c:395 (blackrock_permute): Permuted index 46 -> 230 (1 cycle walks)
+2026-12-26 12:41:58.057 TRACE pool.c:556 (maui_pool_next): Next target 46/360 -> 10.0.0.54:443
+2026-12-26 12:41:58.057 TRACE pool.c:395 (blackrock_permute): Permuted index 47 -> 242 (1 cycle walks)
+2026-12-26 12:41:58.073 TRACE pool.c:556 (maui_pool_next): Next target 47/360 -> 10.0.0.56:443
+2026-12-26 12:41:58.120 TRACE pool.c:395 (blackrock_permute): Permuted index 48 -> 140 (1 cycle walks)
+2026-12-26 12:41:58.120 TRACE pool.c:556 (maui_pool_next): Next target 48/360 -> 10.0.0.39:443
+2026-12-26 12:41:58.120 TRACE pool.c:395 (blackrock_permute): Permuted index 49 -> 196 (1 cycle walks)
+2026-12-26 12:41:58.120 TRACE pool.c:556 (maui_pool_next): Next target 49/360 -> 10.0.0.48:8001
+2026-12-26 12:41:58.135 TRACE pool.c:395 (blackrock_permute): Permuted index 50 -> 118 (1 cycle walks)
+2026-12-26 12:41:58.135 TRACE pool.c:556 (maui_pool_next): Next target 50/360 -> 10.0.0.35:8001
+2026-12-26 12:41:58.135 TRACE pool.c:395 (blackrock_permute): Permuted index 51 -> 312 (1 cycle walks)
+2026-12-26 12:41:58.135 TRACE pool.c:556 (maui_pool_next): Next target 51/360 -> 10.0.0.68:22
+2026-12-26 12:41:58.151 TRACE pool.c:395 (blackrock_permute): Permuted index 52 -> 49 (1 cycle walks)
+2026-12-26 12:41:58.151 TRACE pool.c:556 (maui_pool_next): Next target 52/360 -> 10.0.0.24:80
+2026-12-26 12:41:58.151 TRACE pool.c:395 (blackrock_permute): Permuted index 53 -> 30 (1 cycle walks)
+2026-12-26 12:41:58.151 TRACE pool.c:556 (maui_pool_next): Next target 53/360 -> 10.0.0.21:22
+2026-12-26 12:41:58.166 TRACE pool.c:395 (blackrock_permute): Permuted index 54 -> 2 (1 cycle walks)
+2026-12-26 12:41:58.166 TRACE pool.c:556 (maui_pool_next): Next target 54/360 -> 10.0.0.16:443
+2026-12-26 12:41:58.182 TRACE pool.c:395 (blackrock_permute): Permuted index 55 -> 63 (1 cycle walks)
+2026-12-26 12:41:58.182 TRACE pool.c:556 (maui_pool_next): Next target 55/360 -> 10.0.0.26:8000
+2026-12-26 12:41:58.182 TRACE pool.c:395 (blackrock_permute): Permuted index 56 -> 74 (1 cycle walks)
+2026-12-26 12:41:58.182 TRACE pool.c:556 (maui_pool_next): Next target 56/360 -> 10.0.0.28:443
+2026-12-26 12:41:58.198 TRACE pool.c:395 (blackrock_permute): Permuted index 57 -> 193 (1 cycle walks)
+2026-12-26 12:41:58.198 TRACE pool.c:556 (maui_pool_next): Next target 57/360 -> 10.0.0.48:80
+2026-12-26 12:41:58.198 TRACE pool.c:395 (blackrock_permute): Permuted index 58 -> 317 (1 cycle walks)
+2026-12-26 12:41:58.213 TRACE pool.c:556 (maui_pool_next): Next target 58/360 -> 10.0.0.68:8002
+2026-12-26 12:41:58.213 TRACE pool.c:395 (blackrock_permute): Permuted index 59 -> 53 (1 cycle walks)
+2026-12-26 12:41:58.213 TRACE pool.c:556 (maui_pool_next): Next target 59/360 -> 10.0.0.24:8002
+2026-12-26 12:41:58.229 TRACE pool.c:395 (blackrock_permute): Permuted index 60 -> 73 (1 cycle walks)
+2026-12-26 12:41:58.229 TRACE pool.c:556 (maui_pool_next): Next target 60/360 -> 10.0.0.28:80
+2026-12-26 12:41:58.245 TRACE pool.c:395 (blackrock_permute): Permuted index 61 -> 226 (1 cycle walks)
+2026-12-26 12:41:58.245 TRACE pool.c:556 (maui_pool_next): Next target 61/360 -> 10.0.0.53:8001
+2026-12-26 12:41:58.245 TRACE pool.c:395 (blackrock_permute): Permuted index 62 -> 202 (1 cycle walks)
+2026-12-26 12:41:58.260 TRACE pool.c:556 (maui_pool_next): Next target 62/360 -> 10.0.0.49:8001
+2026-12-26 12:41:58.260 TRACE pool.c:395 (blackrock_permute): Permuted index 63 -> 3 (1 cycle walks)
+2026-12-26 12:41:58.260 TRACE pool.c:556 (maui_pool_next): Next target 63/360 -> 10.0.0.16:8000
+2026-12-26 12:41:58.260 TRACE pool.c:395 (blackrock_permute): Permuted index 64 -> 69 (1 cycle walks)
+2026-12-26 12:41:58.276 TRACE pool.c:556 (maui_pool_next): Next target 64/360 -> 10.0.0.27:8000
+2026-12-26 12:41:58.276 TRACE pool.c:395 (blackrock_permute): Permuted index 65 -> 241 (1 cycle walks)
+2026-12-26 12:41:58.307 TRACE pool.c:556 (maui_pool_next): Next target 65/360 -> 10.0.0.56:80
+2026-12-26 12:41:58.323 TRACE pool.c:395 (blackrock_permute): Permuted index 66 -> 99 (1 cycle walks)
+2026-12-26 12:41:58.323 TRACE pool.c:556 (maui_pool_next): Next target 66/360 -> 10.0.0.32:8000
+2026-12-26 12:41:58.323 TRACE pool.c:395 (blackrock_permute): Permuted index 67 -> 292 (1 cycle walks)
+2026-12-26 12:41:58.338 TRACE pool.c:556 (maui_pool_next): Next target 67/360 -> 10.0.0.64:8001
+2026-12-26 12:41:58.338 TRACE pool.c:395 (blackrock_permute): Permuted index 68 -> 309 (1 cycle walks)
+2026-12-26 12:41:58.354 TRACE pool.c:556 (maui_pool_next): Next target 68/360 -> 10.0.0.67:8000
+2026-12-26 12:41:58.354 TRACE pool.c:395 (blackrock_permute): Permuted index 69 -> 24 (1 cycle walks)
+2026-12-26 12:41:58.354 TRACE pool.c:556 (maui_pool_next): Next target 69/360 -> 10.0.0.20:22
+2026-12-26 12:41:58.354 TRACE pool.c:395 (blackrock_permute): Permuted index 70 -> 135 (1 cycle walks)
+2026-12-26 12:41:58.385 TRACE pool.c:556 (maui_pool_next): Next target 70/360 -> 10.0.0.38:8000
+2026-12-26 12:41:58.385 TRACE pool.c:395 (blackrock_permute): Permuted index 71 -> 351 (1 cycle walks)
+2026-12-26 12:41:58.385 TRACE pool.c:556 (maui_pool_next): Next target 71/360 -> 10.0.0.74:8000
+2026-12-26 12:41:58.402 TRACE pool.c:395 (blackrock_permute): Permuted index 72 -> 327 (1 cycle walks)
+2026-12-26 12:41:58.416 TRACE pool.c:556 (maui_pool_next): Next target 72/360 -> 10.0.0.70:8000
+2026-12-26 12:41:58.416 TRACE pool.c:395 (blackrock_permute): Permuted index 73 -> 158 (1 cycle walks)
+2026-12-26 12:41:58.416 TRACE pool.c:556 (maui_pool_next): Next target 73/360 -> 10.0.0.42:443
+2026-12-26 12:41:58.416 TRACE pool.c:395 (blackrock_permute): Permuted index 74 -> 297 (1 cycle walks)
+2026-12-26 12:41:58.448 TRACE pool.c:556 (maui_pool_next): Next target 74/360 -> 10.0.0.65:8000
+2026-12-26 12:41:58.463 TRACE pool.c:395 (blackrock_permute): Permuted index 75 -> 21 (1 cycle walks)
+2026-12-26 12:41:58.463 TRACE pool.c:556 (maui_pool_next): Next target 75/360 -> 10.0.0.19:8000
+2026-12-26 12:41:58.479 TRACE pool.c:395 (blackrock_permute): Permuted index 76 -> 218 (1 cycle walks)
+2026-12-26 12:41:58.479 TRACE pool.c:556 (maui_pool_next): Next target 76/360 -> 10.0.0.52:443
+2026-12-26 12:41:58.479 TRACE pool.c:395 (blackrock_permute): Permuted index 77 -> 245 (1 cycle walks)
+2026-12-26 12:41:58.495 TRACE pool.c:556 (maui_pool_next): Next target 77/360 -> 10.0.0.56:8002
+2026-12-26 12:41:58.495 TRACE pool.c:395 (blackrock_permute): Permuted index 78 -> 229 (2 cycle walks)
+2026-12-26 12:41:58.495 TRACE pool.c:556 (maui_pool_next): Next target 78/360 -> 10.0.0.54:80
+2026-12-26 12:41:58.495 TRACE pool.c:395 (blackrock_permute): Permuted index 79 -> 334 (1 cycle walks)
+2026-12-26 12:41:58.510 TRACE pool.c:556 (maui_pool_next): Next target 79/360 -> 10.0.0.71:8001
+2026-12-26 12:41:58.510 TRACE pool.c:395 (blackrock_permute): Permuted index 80 -> 182 (1 cycle walks)
+2026-12-26 12:41:58.510 TRACE pool.c:556 (maui_pool_next): Next target 80/360 -> 10.0.0.46:443
+2026-12-26 12:41:58.526 TRACE pool.c:395 (blackrock_permute): Permuted index 81 -> 71 (1 cycle walks)
+2026-12-26 12:41:58.526 TRACE pool.c:556 (maui_pool_next): Next target 81/360 -> 10.0.0.27:8002
+2026-12-26 12:41:58.526 TRACE pool.c:395 (blackrock_permute): Permuted index 82 -> 319 (1 cycle walks)
+2026-12-26 12:41:58.526 TRACE pool.c:556 (maui_pool_next): Next target 82/360 -> 10.0.0.69:80
+2026-12-26 12:41:58.541 TRACE pool.c:395 (blackrock_permute): Permuted index 83 -> 18 (1 cycle walks)
+2026-12-26 12:41:58.541 TRACE pool.c:556 (maui_pool_next): Next target 83/360 -> 10.0.0.19:22
+2026-12-26 12:41:58.541 TRACE pool.c:395 (blackrock_permute): Permuted index 84 -> 98 (1 cycle walks)
+2026-12-26 12:41:58.557 TRACE pool.c:556 (maui_pool_next): Next target 84/360 -> 10.0.0.32:443
+2026-12-26 12:41:58.557 TRACE pool.c:395 (blackrock_permute): Permuted index 85 -> 139 (1 cycle walks)
+2026-12-26 12:41:58.573 TRACE pool.c:556 (maui_pool_next): Next target 85/360 -> 10.0.0.39:80
+2026-12-26 12:41:58.588 TRACE pool.c:395 (blackrock_permute): Permuted index 86 -> 248 (1 cycle walks)
+2026-12-26 12:41:58.588 TRACE pool.c:556 (maui_pool_next): Next target 86/360 -> 10.0.0.57:443
+2026-12-26 12:41:58.588 TRACE pool.c:395 (blackrock_permute): Permuted index 87 -> 154 (1 cycle walks)
+2026-12-26 12:41:58.588 TRACE pool.c:556 (maui_pool_next): Next target 87/360 -> 10.0.0.41:8001
+2026-12-26 12:41:58.604 TRACE pool.c:395 (blackrock_permute): Permuted index 88 -> 159 (1 cycle walks)
+2026-12-26 12:41:58.604 TRACE pool.c:556 (maui_pool_next): Next target 88/360 -> 10.0.0.42:8000
+2026-12-26 12:41:58.604 TRACE pool.c:395 (blackrock_permute): Permuted index 89 -> 199 (1 cycle walks)
+2026-12-26 12:41:58.635 TRACE pool.c:556 (maui_pool_next): Next target 89/360 -> 10.0.0.49:80
+2026-12-26 12:41:58.651 TRACE pool.c:395 (blackrock_permute): Permuted index 90 -> 87 (1 cycle walks)
+2026-12-26 12:41:58.651 TRACE pool.c:556 (maui_pool_next): Next target 90/360 -> 10.0.0.30:8000
+2026-12-26 12:41:58.651 TRACE pool.c:395 (blackrock_permute): Permuted index 91 -> 121 (1 cycle walks)
+2026-12-26 12:41:58.667 TRACE pool.c:556 (maui_pool_next): Next target 91/360 -> 10.0.0.36:80
+2026-12-26 12:41:58.667 TRACE pool.c:395 (blackrock_permute): Permuted index 92 -> 278 (1 cycle walks)
+2026-12-26 12:41:58.667 TRACE pool.c:556 (maui_pool_next): Next target 92/360 -> 10.0.0.62:443
+2026-12-26 12:41:58.682 TRACE pool.c:395 (blackrock_permute): Permuted index 93 -> 212 (1 cycle walks)
+2026-12-26 12:41:58.682 TRACE pool.c:556 (maui_pool_next): Next target 93/360 -> 10.0.0.51:443
+2026-12-26 12:41:58.682 TRACE pool.c:395 (blackrock_permute): Permuted index 94 -> 180 (1 cycle walks)
+2026-12-26 12:41:58.698 TRACE pool.c:556 (maui_pool_next): Next target 94/360 -> 10.0.0.46:22
+2026-12-26 12:41:58.698 TRACE pool.c:395 (blackrock_permute): Permuted index 95 -> 89 (1 cycle walks)
+2026-12-26 12:41:58.698 TRACE pool.c:556 (maui_pool_next): Next target 95/360 -> 10.0.0.30:8002
+2026-12-26 12:41:58.714 TRACE pool.c:395 (blackrock_permute): Permuted index 96 -> 166 (1 cycle walks)
+2026-12-26 12:41:58.729 TRACE pool.c:556 (maui_pool_next): Next target 96/360 -> 10.0.0.43:8001
+2026-12-26 12:41:58.729 TRACE pool.c:395 (blackrock_permute): Permuted index 97 -> 27 (1 cycle walks)
+2026-12-26 12:41:58.729 TRACE pool.c:556 (maui_pool_next): Next target 97/360 -> 10.0.0.20:8000
+2026-12-26 12:41:58.729 TRACE pool.c:395 (blackrock_permute): Permuted index 98 -> 316 (1 cycle walks)
+2026-12-26 12:41:58.745 TRACE pool.c:556 (maui_pool_next): Next target 98/360 -> 10.0.0.68:8001
+2026-12-26 12:41:58.745 TRACE pool.c:395 (blackrock_permute): Permuted index 99 -> 127 (1 cycle walks)
+2026-12-26 12:41:58.745 TRACE pool.c:556 (maui_pool_next): Next target 99/360 -> 10.0.0.37:80
+2026-12-26 12:41:58.776 TRACE pool.c:395 (blackrock_permute): Permuted index 100 -> 46 (1 cycle walks)
+2026-12-26 12:41:58.791 TRACE pool.c:556 (maui_pool_next): Next target 100/360 -> 10.0.0.23:8001
+2026-12-26 12:41:58.791 TRACE pool.c:395 (blackrock_permute): Permuted index 101 -> 260 (1 cycle walks)
+2026-12-26 12:41:58.791 TRACE pool.c:556 (maui_pool_next): Next target 101/360 -> 10.0.0.59:443
+2026-12-26 12:41:58.807 TRACE pool.c:395 (blackrock_permute): Permuted index 102 -> 170 (1 cycle walks)
+2026-12-26 12:41:58.807 TRACE pool.c:556 (maui_pool_next): Next target 102/360 -> 10.0.0.44:443
+2026-12-26 12:41:58.807 TRACE pool.c:395 (blackrock_permute): Permuted index 103 -> 285 (1 cycle walks)
+2026-12-26 12:41:58.823 TRACE pool.c:556 (maui_pool_next): Next target 103/360 -> 10.0.0.63:8000
+2026-12-26 12:41:58.823 TRACE pool.c:395 (blackrock_permute): Permuted index 104 -> 137 (1 cycle walks)
+2026-12-26 12:41:58.823 TRACE pool.c:556 (maui_pool_next): Next target 104/360 -> 10.0.0.38:8002
+2026-12-26 12:41:58.823 TRACE pool.c:395 (blackrock_permute): Permuted index 105 -> 227 (1 cycle walks)
+2026-12-26 12:41:58.839 TRACE pool.c:556 (maui_pool_next): Next target 105/360 -> 10.0.0.53:8002
+2026-12-26 12:41:58.839 TRACE pool.c:395 (blackrock_permute): Permuted index 106 -> 191 (1 cycle walks)
+2026-12-26 12:41:58.854 TRACE pool.c:556 (maui_pool_next): Next target 106/360 -> 10.0.0.47:8002
+2026-12-26 12:41:58.854 TRACE pool.c:395 (blackrock_permute): Permuted index 107 -> 267 (1 cycle walks)
+2026-12-26 12:41:58.854 TRACE pool.c:556 (maui_pool_next): Next target 107/360 -> 10.0.0.60:8000
+2026-12-26 12:41:58.854 TRACE pool.c:395 (blackrock_permute): Permuted index 108 -> 352 (1 cycle walks)
+2026-12-26 12:41:58.869 TRACE pool.c:556 (maui_pool_next): Next target 108/360 -> 10.0.0.74:8001
+2026-12-26 12:41:58.869 TRACE pool.c:395 (blackrock_permute): Permuted index 109 -> 326 (1 cycle walks)
+2026-12-26 12:41:58.885 TRACE pool.c:556 (maui_pool_next): Next target 109/360 -> 10.0.0.70:443
+2026-12-26 12:41:58.885 TRACE pool.c:395 (blackrock_permute): Permuted index 110 -> 155 (1 cycle walks)
+2026-12-26 12:41:58.885 TRACE pool.c:556 (maui_pool_next): Next target 110/360 -> 10.0.0.41:8002
+2026-12-26 12:41:58.901 TRACE pool.c:395 (blackrock_permute): Permuted index 111 -> 9 (1 cycle walks)
+2026-12-26 12:41:58.901 TRACE pool.c:556 (maui_pool_next): Next target 111/360 -> 10.0.0.17:8000
+2026-12-26 12:41:58.917 TRACE pool.c:395 (blackrock_permute): Permuted index 112 -> 335 (1 cycle walks)
+2026-12-26 12:41:58.917 TRACE pool.c:556 (maui_pool_next): Next target 112/360 -> 10.0.0.71:8002
+2026-12-26 12:41:58.917 TRACE pool.c:395 (blackrock_permute): Permuted index 113 -> 108 (1 cycle walks)
+2026-12-26 12:41:58.934 TRACE pool.c:556 (maui_pool_next): Next target 113/360 -> 10.0.0.34:22
+2026-12-26 12:41:58.934 TRACE pool.c:395 (blackrock_permute): Permuted index 114 -> 271 (1 cycle walks)
+2026-12-26 12:41:58.948 TRACE pool.c:556 (maui_pool_next): Next target 114/360 -> 10.0.0.61:80
+2026-12-26 12:41:58.948 TRACE pool.c:395 (blackrock_permute): Permuted index 115 -> 283 (1 cycle walks)
+2026-12-26 12:41:58.948 TRACE pool.c:556 (maui_pool_next): Next target 115/360 -> 10.0.0.63:80
+2026-12-26 12:41:58.979 TRACE pool.c:395 (blackrock_permute): Permuted index 116 -> 37 (1 cycle walks)
+2026-12-26 12:41:58.995 TRACE pool.c:556 (maui_pool_next): Next target 116/360 -> 10.0.0.22:80
+2026-12-26 12:41:58.995 TRACE pool.c:395 (blackrock_permute): Permuted index 117 -> 65 (1 cycle walks)
+2026-12-26 12:41:58.995 TRACE pool.c:556 (maui_pool_next): Next target 117/360 -> 10.0.0.26:8002
+2026-12-26 12:41:59.010 TRACE pool.c:395 (blackrock_permute): Permuted index 118 -> 55 (1 cycle walks)
+2026-12-26 12:41:59.010 TRACE pool.c:556 (maui_pool_next): Next target 118/360 -> 10.0.0.25:80
+2026-12-26 12:41:59.026 TRACE pool.c:395 (blackrock_permute): Permuted index 119 -> 289 (1 cycle walks)
+2026-12-26 12:41:59.026 TRACE pool.c:556 (maui_pool_next): Next target 119/360 -> 10.0.0.64:80
+2026-12-26 12:41:59.026 TRACE pool.c:395 (blackrock_permute): Permuted index 120 -> 157 (1 cycle walks)
+2026-12-26 12:41:59.042 TRACE pool.c:556 (maui_pool_next): Next target 120/360 -> 10.0.0.42:80
+2026-12-26 12:41:59.042 TRACE pool.c:395 (blackrock_permute): Permuted index 121 -> 116 (1 cycle walks)
+2026-12-26 12:41:59.057 TRACE pool.c:556 (maui_pool_next): Next target 121/360 -> 10.0.0.35:443
+2026-12-26 12:41:59.073 TRACE pool.c:395 (blackrock_permute): Permuted index 122 -> 346 (1 cycle walks)
+2026-12-26 12:41:59.073 TRACE pool.c:556 (maui_pool_next): Next target 122/360 -> 10.0.0.73:8001
+2026-12-26 12:41:59.073 TRACE pool.c:395 (blackrock_permute): Permuted index 123 -> 177 (1 cycle walks)
+2026-12-26 12:41:59.073 TRACE pool.c:556 (maui_pool_next): Next target 123/360 -> 10.0.0.45:8000
+2026-12-26 12:41:59.089 TRACE pool.c:395 (blackrock_permute): Permuted index 124 -> 66 (1 cycle walks)
+2026-12-26 12:41:59.120 TRACE pool.c:556 (maui_pool_next): Next target 124/360 -> 10.0.0.27:22
+2026-12-26 12:41:59.151 TRACE pool.c:395 (blackrock_permute): Permuted index 125 -> 132 (1 cycle walks)
+2026-12-26 12:41:59.151 TRACE pool.c:556 (maui_pool_next): Next target 125/360 -> 10.0.0.38:22
+2026-12-26 12:41:59.151 TRACE pool.c:395 (blackrock_permute): Permuted index 126 -> 345 (1 cycle walks)
+2026-12-26 12:41:59.166 TRACE pool.c:556 (maui_pool_next): Next target 126/360 -> 10.0.0.73:8000
+2026-12-26 12:41:59.166 TRACE pool.c:395 (blackrock_permute): Permuted index 127 -> 344 (1 cycle walks)
+2026-12-26 12:41:59.166 TRACE pool.c:556 (maui_pool_next): Next target 127/360 -> 10.0.0.73:443
+2026-12-26 12:41:59.166 TRACE pool.c:395 (blackrock_permute): Permuted index 128 -> 43 (1 cycle walks)
+2026-12-26 12:41:59.182 TRACE pool.c:556 (maui_pool_next): Next target 128/360 -> 10.0.0.23:80
+2026-12-26 12:41:59.182 TRACE pool.c:395 (blackrock_permute): Permuted index 129 -> 295 (1 cycle walks)
+2026-12-26 12:41:59.200 TRACE pool.c:556 (maui_pool_next): Next target 129/360 -> 10.0.0.65:80
+2026-12-26 12:41:59.200 TRACE pool.c:395 (blackrock_permute): Permuted index 130 -> 122 (1 cycle walks)
+2026-12-26 12:41:59.214 TRACE pool.c:556 (maui_pool_next): Next target 130/360 -> 10.0.0.36:443
+2026-12-26 12:41:59.214 TRACE pool.c:395 (blackrock_permute): Permuted index 131 -> 280 (1 cycle walks)
+2026-12-26 12:41:59.244 TRACE pool.c:556 (maui_pool_next): Next target 131/360 -> 10.0.0.62:8001
+2026-12-26 12:41:59.244 TRACE pool.c:395 (blackrock_permute): Permuted index 132 -> 8 (1 cycle walks)
+2026-12-26 12:41:59.244 TRACE pool.c:556 (maui_pool_next): Next target 132/360 -> 10.0.0.17:443
+2026-12-26 12:41:59.260 TRACE pool.c:395 (blackrock_permute): Permuted index 133 -> 163 (1 cycle walks)
+2026-12-26 12:41:59.276 TRACE pool.c:556 (maui_pool_next): Next target 133/360 -> 10.0.0.43:80
+2026-12-26 12:41:59.276 TRACE pool.c:395 (blackrock_permute): Permuted index 134 -> 303 (1 cycle walks)
+2026-12-26 12:41:59.276 TRACE pool.c:556 (maui_pool_next): Next target 134/360 -> 10.0.0.66:8000
+2026-12-26 12:41:59.291 TRACE pool.c:395 (blackrock_permute): Permuted index 135 -> 62 (1 cycle walks)
+2026-12-26 12:41:59.291 TRACE pool.c:556 (maui_pool_next): Next target 135/360 -> 10.0.0.26:443
+2026-12-26 12:41:59.291 TRACE pool.c:395 (blackrock_permute): Permuted index 136 -> 215 (1 cycle walks)
+2026-12-26 12:41:59.338 TRACE pool.c:556 (maui_pool_next): Next target 136/360 -> 10.0.0.51:8002
+2026-12-26 12:41:59.338 TRACE pool.c:395 (blackrock_permute): Permuted index 137 -> 146 (1 cycle walks)
+2026-12-26 12:41:59.338 TRACE pool.c:556 (maui_pool_next): Next target 137/360 -> 10.0.0.40:443
+2026-12-26 12:41:59.338 TRACE pool.c:395 (blackrock_permute): Permuted index 138 -> 332 (1 cycle walks)
+2026-12-26 12:41:59.354 TRACE pool.c:556 (maui_pool_next): Next target 138/360 -> 10.0.0.71:443
+2026-12-26 12:41:59.354 TRACE pool.c:395 (blackrock_permute): Permuted index 139 -> 26 (1 cycle walks)
+2026-12-26 12:41:59.354 TRACE pool.c:556 (maui_pool_next): Next target 139/360 -> 10.0.0.20:443
+2026-12-26 12:41:59.370 TRACE pool.c:395 (blackrock_permute): Permuted index 140 -> 290 (1 cycle walks)
+2026-12-26 12:41:59.370 TRACE pool.c:556 (maui_pool_next): Next target 140/360 -> 10.0.0.64:443
+2026-12-26 12:41:59.370 TRACE pool.c:395 (blackrock_permute): Permuted index 141 -> 224 (1 cycle walks)
+2026-12-26 12:41:59.370 TRACE pool.c:556 (maui_pool_next): Next target 141/360 -> 10.0.0.53:443
+2026-12-26 12:41:59.385 TRACE pool.c:395 (blackrock_permute): Permuted index 142 -> 149 (1 cycle walks)
+2026-12-26 12:41:59.385 TRACE pool.c:556 (maui_pool_next): Next target 142/360 -> 10.0.0.40:8002
+2026-12-26 12:41:59.401 TRACE pool.c:395 (blackrock_permute): Permuted index 143 -> 341 (1 cycle walks)
+2026-12-26 12:41:59.401 TRACE pool.c:556 (maui_pool_next): Next target 143/360 -> 10.0.0.72:8002
+2026-12-26 12:41:59.401 TRACE pool.c:395 (blackrock_permute): Permuted index 144 -> 79 (1 cycle walks)
+2026-12-26 12:41:59.416 TRACE pool.c:556 (maui_pool_next): Next target 144/360 -> 10.0.0.29:80
+2026-12-26 12:41:59.416 TRACE pool.c:395 (blackrock_permute): Permuted index 145 -> 323 (1 cycle walks)
+2026-12-26 12:41:59.416 TRACE pool.c:556 (maui_pool_next): Next target 145/360 -> 10.0.0.69:8002
+2026-12-26 12:41:59.432 TRACE pool.c:395 (blackrock_permute): Permuted index 146 -> 20 (1 cycle walks)
+2026-12-26 12:41:59.463 TRACE pool.c:556 (maui_pool_next): Next target 146/360 -> 10.0.0.19:443
+2026-12-26 12:41:59.479 TRACE pool.c:395 (blackrock_permute): Permuted index 147 -> 321 (1 cycle walks)
+2026-12-26 12:41:59.479 TRACE pool.c:556 (maui_pool_next): Next target 147/360 -> 10.0.0.69:8000
+2026-12-26 12:41:59.479 TRACE pool.c:395 (blackrock_permute): Permuted index 148 -> 150 (1 cycle walks)
+2026-12-26 12:41:59.494 TRACE pool.c:556 (maui_pool_next): Next target 148/360 -> 10.0.0.41:22
+2026-12-26 12:41:59.494 TRACE pool.c:395 (blackrock_permute): Permuted index 149 -> 156 (1 cycle walks)
+2026-12-26 12:41:59.494 TRACE pool.c:556 (maui_pool_next): Next target 149/360 -> 10.0.0.42:22
+2026-12-26 12:41:59.510 TRACE pool.c:395 (blackrock_permute): Permuted index 150 -> 17 (1 cycle walks)
+2026-12-26 12:41:59.510 TRACE pool.c:556 (maui_pool_next): Next target 150/360 -> 10.0.0.18:8002
+2026-12-26 12:41:59.510 TRACE pool.c:395 (blackrock_permute): Permuted index 151 -> 324 (1 cycle walks)
+2026-12-26 12:41:59.526 TRACE pool.c:556 (maui_pool_next): Next target 151/360 -> 10.0.0.70:22
+2026-12-26 12:41:59.541 TRACE pool.c:395 (blackrock_permute): Permuted index 152 -> 125 (1 cycle walks)
+2026-12-26 12:41:59.541 TRACE pool.c:556 (maui_pool_next): Next target 152/360 -> 10.0.0.36:8002
+2026-12-26 12:41:59.541 TRACE pool.c:395 (blackrock_permute): Permuted index 153 -> 12 (1 cycle walks)
+2026-12-26 12:41:59.557 TRACE pool.c:556 (maui_pool_next): Next target 153/360 -> 10.0.0.18:22
+2026-12-26 12:41:59.557 TRACE pool.c:395 (blackrock_permute): Permuted index 154 -> 114 (1 cycle walks)
+2026-12-26 12:41:59.557 TRACE pool.c:556 (maui_pool_next): Next target 154/360 -> 10.0.0.35:22
+2026-12-26 12:41:59.604 TRACE pool.c:395 (blackrock_permute): Permuted index 155 -> 208 (1 cycle walks)
+2026-12-26 12:41:59.635 TRACE pool.c:556 (maui_pool_next): Next target 155/360 -> 10.0.0.50:8001
+2026-12-26 12:41:59.635 TRACE pool.c:395 (blackrock_permute): Permuted index 156 -> 34 (1 cycle walks)
+2026-12-26 12:41:59.635 TRACE pool.c:556 (maui_pool_next): Next target 156/360 -> 10.0.0.21:8001
+2026-12-26 12:41:59.651 TRACE pool.c:395 (blackrock_permute): Permuted index 157 -> 320 (1 cycle walks)
+2026-12-26 12:41:59.651 TRACE pool.c:556 (maui_pool_next): Next target 157/360 -> 10.0.0.69:443
+2026-12-26 12:41:59.651 TRACE pool.c:395 (blackrock_permute): Permuted index 158 -> 340 (1 cycle walks)
+2026-12-26 12:41:59.667 TRACE pool.c:556 (maui_pool_next): Next target 158/360 -> 10.0.0.72:8001
+2026-12-26 12:41:59.667 TRACE pool.c:395 (blackrock_permute): Permuted index 159 -> 16 (1 cycle walks)
+2026-12-26 12:41:59.667 TRACE pool.c:556 (maui_pool_next): Next target 159/360 -> 10.0.0.18:8001
+2026-12-26 12:41:59.682 TRACE pool.c:395 (blackrock_permute): Permuted index 160 -> 190 (1 cycle walks)
+2026-12-26 12:41:59.682 TRACE pool.c:556 (maui_pool_next): Next target 160/360 -> 10.0.0.47:8001
+2026-12-26 12:41:59.682 TRACE pool.c:395 (blackrock_permute): Permuted index 161 -> 266 (1 cycle walks)
+2026-12-26 12:41:59.698 TRACE pool.c:556 (maui_pool_next): Next target 161/360 -> 10.0.0.60:443
+2026-12-26 12:41:59.698 TRACE pool.c:395 (blackrock_permute): Permuted index 162 -> 138 (1 cycle walks)
+2026-12-26 12:41:59.698 TRACE pool.c:556 (maui_pool_next): Next target 162/360 -> 10.0.0.39:22
+2026-12-26 12:41:59.714 TRACE pool.c:395 (blackrock_permute): Permuted index 163 -> 247 (1 cycle walks)

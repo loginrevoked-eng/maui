@@ -3,7 +3,7 @@ CFLAGS   ?= -std=c11 -O2 -Wall -Wextra -Wpedantic -I../arp
 DEPFLAGS  = -MMD -MP
 
 BUILD_DIR = build
-SRCS      = pwin32.c pposix.c
+SRCS      = route.c pwin32.c pposix.c
 OBJS      = $(SRCS:%.c=$(BUILD_DIR)/%.o)
 DEPS      = $(OBJS:.o=.d)
 

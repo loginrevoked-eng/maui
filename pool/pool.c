@@ -6,6 +6,15 @@
 #include <string.h>
 #include <inttypes.h>
 
+struct maui_pool_overlap_iter
+{
+    size_t   idx;
+    uint32_t cur_ip;
+    uint32_t query_end;
+};
+
+static struct maui_pool_overlap_iter g_overlap_iter;
+
 static uint64_t isqrt64(uint64_t n)
 {
     if (n < 2ULL)
@@ -488,32 +497,21 @@ bool maui_pool_exclude(maui_pool_t *pool, const char *cidr)
     return true;
 }
 
-bool maui_pool_includes(maui_pool_t *pool, uint32_t addr, uint8_t mask)
+static bool is_valid_netmask(uint32_t netmask)
 {
-    if (!pool)
-    {
-        return false;
-    }
+    uint32_t inv = ~netmask;
+    return (inv & (inv + 1U)) == 0;
+}
 
-    if (!pool->compiled && !maui_pool_compile(pool))
-    {
-        return false;
-    }
-
-    uint32_t net_start = 0;
-    uint32_t net_end   = 0;
-    if (!cidr_bounds(addr, mask, &net_start, &net_end) || pool->ranges.count == 0)
-    {
-        return false;
-    }
-
+static size_t find_range_floor(const maui_ip_range_list_t *ranges, uint32_t addr)
+{
     size_t lo = 0;
-    size_t hi = pool->ranges.count;
+    size_t hi = ranges->count;
 
     while (lo + 1 < hi)
     {
         size_t mid = lo + (hi - lo) / 2;
-        if (pool->ranges.items[mid].start <= net_start)
+        if (ranges->items[mid].start <= addr)
         {
             lo = mid;
         }
@@ -523,8 +521,111 @@ bool maui_pool_includes(maui_pool_t *pool, uint32_t addr, uint8_t mask)
         }
     }
 
+    return lo;
+}
+
+bool maui_pool_includes(maui_pool_t *pool, uint32_t addr, uint32_t netmask)
+{
+    if (!pool || !is_valid_netmask(netmask))
+    {
+        return false;
+    }
+
+    if (!pool->compiled && !maui_pool_compile(pool))
+    {
+        return false;
+    }
+
+    if (pool->ranges.count == 0)
+    {
+        return false;
+    }
+
+    uint32_t net_start = addr & netmask;
+    uint32_t net_end   = net_start | ~netmask;
+
+    size_t lo = find_range_floor(&pool->ranges, net_start);
     const maui_ip_range_t *r = &pool->ranges.items[lo];
     return (r->start <= net_start && r->end >= net_end);
+}
+
+bool maui_pool_next_overlap(maui_pool_t *pool, uint32_t addr, uint32_t netmask, maui_pool_overlap_iter_t **it, uint32_t *out_addr)
+{
+    if (!pool || !it)
+    {
+        return false;
+    }
+
+    if (*it == NULL)
+    {
+        bool fully_included = maui_pool_includes(pool, addr, netmask);
+
+        if (!is_valid_netmask(netmask) || !pool->compiled || pool->ranges.count == 0)
+        {
+            return false;
+        }
+
+        uint32_t start = addr & netmask;
+        uint32_t end   = start | ~netmask;
+        size_t   lo    = find_range_floor(&pool->ranges, start);
+
+        if (!fully_included)
+        {
+            if (pool->ranges.items[lo].end < start)
+            {
+                lo++;
+            }
+
+            if (lo >= pool->ranges.count || pool->ranges.items[lo].start > end)
+            {
+                return false;
+            }
+        }
+
+        const maui_ip_range_t *r = &pool->ranges.items[lo];
+
+        g_overlap_iter.idx       = lo;
+        g_overlap_iter.cur_ip    = (r->start > start) ? r->start : start;
+        g_overlap_iter.query_end = end;
+        *it                      = &g_overlap_iter;
+    }
+
+    maui_pool_overlap_iter_t *cur = *it;
+    const maui_ip_range_list_t *ranges = &pool->ranges;
+
+    if (cur->idx >= ranges->count)
+    {
+        *it = NULL;
+        return false;
+    }
+
+    const maui_ip_range_t *r      = &ranges->items[cur->idx];
+    uint32_t               ip     = cur->cur_ip;
+    uint32_t               ov_end = (r->end < cur->query_end) ? r->end : cur->query_end;
+
+    if (out_addr)
+    {
+        *out_addr = ip;
+    }
+
+    if (ip < ov_end)
+    {
+        cur->cur_ip = ip + 1U;
+    }
+    else
+    {
+        cur->idx++;
+        if (cur->idx < ranges->count && ranges->items[cur->idx].start <= cur->query_end)
+        {
+            cur->cur_ip = ranges->items[cur->idx].start;
+        }
+        else
+        {
+            cur->idx = ranges->count;
+        }
+    }
+
+    return true;
 }
 
 bool maui_pool_next(maui_pool_t *pool, uint32_t *out_ip, uint16_t *out_port)
@@ -574,4 +675,24 @@ void maui_pool_clear(maui_pool_t *pool)
     free(pool->ranges.items);
     free(pool->ports.items);
     memset(pool, 0, sizeof(maui_pool_t));
+}
+/* pool.c */
+bool maui_pool_next_asu8arr(maui_pool_t *pool, uint8_t out_ip[4], uint16_t *out_port)
+{
+    if (!out_ip)
+    {
+        return false;
+    }
+
+    uint32_t ip = 0;
+    if (!maui_pool_next(pool, &ip, out_port))
+    {
+        return false;
+    }
+
+    out_ip[0] = (uint8_t)((ip >> 24) & 0xFFU);
+    out_ip[1] = (uint8_t)((ip >> 16) & 0xFFU);
+    out_ip[2] = (uint8_t)((ip >> 8)  & 0xFFU);
+    out_ip[3] = (uint8_t)(ip & 0xFFU);
+    return true;
 }

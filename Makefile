@@ -27,7 +27,8 @@ POOL_OBJS = $(POOL_DIR)/pool.o \
 LOG_OBJS  = $(LOG_DIR)/log.o \
             $(LOG_DIR)/platform.o
 
-ROUTE_OBJS = $(ROUTE_DIR)/pwin32.o \
+ROUTE_OBJS = $(ROUTE_DIR)/route.o \
+             $(ROUTE_DIR)/pwin32.o \
              $(ROUTE_DIR)/pposix.o
 
 ARP_OBJS   = $(ARP_DIR)/pkt.o \

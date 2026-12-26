@@ -1,32 +1,24 @@
-#if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
-    #define _POSIX_C_SOURCE 200809L
-#endif
-
 #include "tbuck.h"
+#include "platform.h"
 
 #include <stdlib.h>
 
 #ifdef _WIN32
-    #ifndef WIN32_LEAN_AND_MEAN
-        #define WIN32_LEAN_AND_MEAN
-    #endif
-    #include <windows.h>
     #define TBUCK_SAFE_SLEEP_NS 16000000ULL
 #else
-    #include <time.h>
     #define TBUCK_SAFE_SLEEP_NS 2000000ULL
 #endif
 
 struct maui_tbuck
 {
-    uint64_t rate_pps;
-    uint64_t burst_cap;
-    uint64_t tokens;
-    uint64_t last_ns;
-    uint64_t rem_ns;
-#ifdef _WIN32
-    uint64_t freq;
-#endif
+    uint64_t       rate_pps;
+    uint64_t       burst_cap;
+    uint64_t       tokens;
+    uint64_t       last_ns;
+    uint64_t       rem_ns;
+    bool           woken;
+    maui_mutex_t   mtx;
+    maui_condvar_t cv;
 };
 
 static inline void cpu_relax(void)
@@ -37,39 +29,6 @@ static inline void cpu_relax(void)
     __builtin_ia32_pause();
 #elif defined(__aarch64__) || defined(__arm__)
     __asm__ __volatile__("yield" ::: "memory");
-#endif
-}
-
-static inline uint64_t mono_now_ns(const maui_tbuck_t *tb)
-{
-#ifdef _WIN32
-    LARGE_INTEGER li;
-    QueryPerformanceCounter(&li);
-    uint64_t ticks = (uint64_t)li.QuadPart;
-    uint64_t secs  = ticks / tb->freq;
-    uint64_t rem   = ticks % tb->freq;
-    return (secs * 1000000000ULL) + ((rem * 1000000000ULL) / tb->freq);
-#else
-    (void)tb;
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return ((uint64_t)ts.tv_sec * 1000000000ULL) + (uint64_t)ts.tv_nsec;
-#endif
-}
-
-static inline void os_sleep_ns(uint64_t ns)
-{
-#ifdef _WIN32
-    DWORD ms = (DWORD)(ns / 1000000ULL);
-    if (ms > 0)
-    {
-        Sleep(ms);
-    }
-#else
-    struct timespec req;
-    req.tv_sec  = (time_t)(ns / 1000000000ULL);
-    req.tv_nsec = (long)(ns % 1000000000ULL);
-    nanosleep(&req, NULL);
 #endif
 }
 
@@ -142,31 +101,67 @@ maui_tbuck_t *maui_tbuck_create(uint64_t rate_pps, uint64_t burst_cap)
         return NULL;
     }
 
-#ifdef _WIN32
-    LARGE_INTEGER freq;
-    QueryPerformanceFrequency(&freq);
-    tb->freq = (freq.QuadPart > 0) ? (uint64_t)freq.QuadPart : 10000000ULL;
-#endif
+    if (!maui_mutex_init(&tb->mtx))
+    {
+        free(tb);
+        return NULL;
+    }
+
+    if (!maui_condvar_init(&tb->cv))
+    {
+        maui_mutex_destroy(&tb->mtx);
+        free(tb);
+        return NULL;
+    }
 
     tb->rate_pps  = rate_pps;
     tb->burst_cap = (burst_cap > 0) ? burst_cap : (rate_pps > 0 ? rate_pps : 1);
     tb->tokens    = tb->burst_cap;
-    tb->last_ns   = mono_now_ns(tb);
+    tb->last_ns   = maui_now_ns();
     tb->rem_ns    = 0;
+    tb->woken     = false;
 
     return tb;
 }
 
 void maui_tbuck_destroy(maui_tbuck_t *tb)
 {
+    if (!tb)
+    {
+        return;
+    }
+
+    maui_condvar_destroy(&tb->cv);
+    maui_mutex_destroy(&tb->mtx);
     free(tb);
 }
 
-void maui_tbuck_consume_blocking(maui_tbuck_t *tb, uint64_t tokens)
+void maui_tbuck_wake(maui_tbuck_t *tb)
+{
+    if (!tb)
+    {
+        return;
+    }
+
+    maui_mutex_lock(&tb->mtx);
+    tb->woken = true;
+    maui_condvar_broadcast(&tb->cv);
+    maui_mutex_unlock(&tb->mtx);
+}
+
+bool maui_tbuck_consume_blocking(maui_tbuck_t *tb, uint64_t tokens)
 {
     if (!tb || tokens == 0 || tb->rate_pps == 0)
     {
-        return;
+        return true;
+    }
+
+    maui_mutex_lock(&tb->mtx);
+
+    if (tb->woken)
+    {
+        maui_mutex_unlock(&tb->mtx);
+        return false;
     }
 
     if (tokens > tb->burst_cap)
@@ -174,32 +169,47 @@ void maui_tbuck_consume_blocking(maui_tbuck_t *tb, uint64_t tokens)
         tokens = tb->burst_cap;
     }
 
-    uint64_t now = mono_now_ns(tb);
+    uint64_t now = maui_now_ns();
     tbuck_refill(tb, now);
 
     if (tb->tokens >= tokens)
     {
         tb->tokens -= tokens;
-        return;
+        maui_mutex_unlock(&tb->mtx);
+        return true;
     }
 
-    uint64_t wait_ns   = deficit_to_ns(tb, tokens - tb->tokens);
-    uint64_t target_ns = now + wait_ns;
+    uint64_t wait_ns        = deficit_to_ns(tb, tokens - tb->tokens);
+    uint64_t target_ns      = now + wait_ns;
+    uint64_t sleep_until_ns = (wait_ns > TBUCK_SAFE_SLEEP_NS)
+                                  ? (target_ns - TBUCK_SAFE_SLEEP_NS)
+                                  : now;
 
-    while (now < target_ns)
+    while (!tb->woken && now < sleep_until_ns)
     {
-        uint64_t rem = target_ns - now;
-        if (rem <= TBUCK_SAFE_SLEEP_NS)
-        {
-            break;
-        }
-        os_sleep_ns(rem - TBUCK_SAFE_SLEEP_NS);
-        now = mono_now_ns(tb);
+        maui_condvar_timedwait(&tb->cv, &tb->mtx, sleep_until_ns - now);
+        now = maui_now_ns();
     }
 
-    while ((now = mono_now_ns(tb)) < target_ns)
+    bool woken = tb->woken;
+    maui_mutex_unlock(&tb->mtx);
+
+    if (woken)
+    {
+        return false;
+    }
+
+    while ((now = maui_now_ns()) < target_ns)
     {
         cpu_relax();
+    }
+
+    maui_mutex_lock(&tb->mtx);
+
+    if (tb->woken)
+    {
+        maui_mutex_unlock(&tb->mtx);
+        return false;
     }
 
     tbuck_refill(tb, now);
@@ -211,4 +221,7 @@ void maui_tbuck_consume_blocking(maui_tbuck_t *tb, uint64_t tokens)
     {
         tb->tokens = 0;
     }
+
+    maui_mutex_unlock(&tb->mtx);
+    return true;
 }

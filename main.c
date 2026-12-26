@@ -9,11 +9,91 @@
 #include "tests/test.h"
 
 #include <inttypes.h>
+#include <stdatomic.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+
+#ifdef _WIN32
+    #define WIN32_LEAN_AND_MEAN
+    #include <windows.h>
+#else
+    #include <signal.h>
+    #include <unistd.h>
+#endif
+
+static atomic_bool s_stop = false;
+
+static void sleep_ms(uint32_t ms)
+{
+#ifdef _WIN32
+    Sleep(ms);
+#else
+    struct timespec ts = {
+        .tv_sec  = ms / 1000U,
+        .tv_nsec = (long)(ms % 1000U) * 1000000L,
+    };
+    nanosleep(&ts, NULL);
+#endif
+}
+
+#ifdef _WIN32
+static BOOL WINAPI win_ctrl_handler(DWORD ctrl_type)
+{
+    switch (ctrl_type)
+    {
+        case CTRL_C_EVENT:
+        case CTRL_BREAK_EVENT:
+        case CTRL_CLOSE_EVENT:
+        case CTRL_LOGOFF_EVENT:
+        case CTRL_SHUTDOWN_EVENT:
+            atomic_store_explicit(&s_stop, true, memory_order_release);
+            return TRUE;
+        default:
+            return FALSE;
+    }
+}
+
+static bool set_ctrl_handler(void)
+{
+    if (!SetConsoleCtrlHandler(win_ctrl_handler, TRUE))
+    {
+        LOG_ERROR("Failed to register Windows console control handler (%lu)", GetLastError());
+        return false;
+    }
+    return true;
+}
+#else
+static void posix_sig_handler(int sig)
+{
+    (void)sig;
+    atomic_store_explicit(&s_stop, true, memory_order_release);
+}
+
+static bool set_ctrl_handler(void)
+{
+    struct sigaction sa = {0};
+    sa.sa_handler = posix_sig_handler;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+
+    if (sigaction(SIGINT, &sa, NULL) != 0)
+    {
+        LOG_ERROR("Failed to register SIGINT handler");
+        return false;
+    }
+
+    if (sigaction(SIGTERM, &sa, NULL) != 0)
+    {
+        LOG_ERROR("Failed to register SIGTERM handler");
+        return false;
+    }
+
+    return true;
+}
+#endif
 
 static void setup_logger(const maui_cfg_t *cfg)
 {
@@ -208,6 +288,8 @@ static int maui_start_scan(const maui_cfg_t *cfg)
         return 0;
     }
 
+    atomic_store_explicit(&s_stop, false, memory_order_release);
+
     maui_mux_t mux = {
         .route      = host_route,
         .pcap_batch = cfg->pcap_batch,
@@ -220,11 +302,26 @@ static int maui_start_scan(const maui_cfg_t *cfg)
         .on_recv_ud = NULL,
     };
 
-    if (maui_mux_start(&mux) != 0)
+    if (maui_mux_start(&mux, &s_stop) != 0)
     {
         LOG_ERROR("Failed to start mux");
         maui_pool_clear(&pool);
         return 1;
+    }
+
+    while (!atomic_load_explicit(&s_stop, memory_order_acquire))
+    {
+        if (atomic_load_explicit(&mux.tx.done, memory_order_acquire))
+        {
+            break;
+        }
+        sleep_ms(20);
+    }
+
+    if (atomic_load_explicit(&s_stop, memory_order_acquire))
+    {
+        LOG_INFO("Stop signal received, shutting down scan...");
+        maui_mux_stop(&mux);
     }
 
     int tx_rc = maui_mux_wait_tx(&mux);
@@ -244,6 +341,13 @@ int main(int argc, char **argv)
     maui_cfg_parse(&cfg, argc, argv);
 
     setup_logger(&cfg);
+
+    if (!set_ctrl_handler())
+    {
+        maui_cfg_free(&cfg);
+        logger_destroy();
+        return 1;
+    }
 
     int rc = 1;
     switch (cfg.cmd)

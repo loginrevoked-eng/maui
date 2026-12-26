@@ -45,7 +45,7 @@ maui_tx_error_t maui_tx_arp_sweep(maui_tx_handle_t *tx)
 	}
 
 	maui_arp_sweep_handle_t arp = {0};
-	if (maui_arp_sweep_init(&arp, &tx->route, on_arp_reply, tx) != 0)
+	if (maui_arp_sweep_init(&arp, &tx->route, tx->stop, on_arp_reply, tx) != 0)
 	{
 		LOG_ERROR("Failed to initialize ARP sweep handle on interface %s", tx->route.iface);
 		maui_tx_set_state(tx, MAUI_TX_STATE_ERROR, MAUI_TX_ERROR_ARP_SWEEP_INIT, "Failed to initialize ARP sweep handle");

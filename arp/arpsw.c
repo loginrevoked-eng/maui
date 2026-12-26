@@ -48,7 +48,8 @@ static void *arp_rx_worker(void *arg)
 {
     maui_arp_sweep_handle_t *h = (maui_arp_sweep_handle_t *)arg;
 
-    while (atomic_load_explicit(&h->running, memory_order_acquire)) {
+    while (atomic_load_explicit(&h->running, memory_order_acquire) &&
+           h->stop && !atomic_load_explicit(h->stop, memory_order_acquire)) {
         struct pcap_pkthdr *hdr = NULL;
         const u_char *data = NULL;
 
@@ -57,6 +58,10 @@ static void *arp_rx_worker(void *arg)
             continue;
         }
         if (st != 1 || !hdr || !data) {
+            break;
+        }
+        if (!atomic_load_explicit(&h->running, memory_order_acquire) ||
+            !h->stop || atomic_load_explicit(h->stop, memory_order_acquire)) {
             break;
         }
 
@@ -91,9 +96,9 @@ static void *arp_rx_worker(void *arg)
     return NULL;
 }
 
-int maui_arp_sweep_init(maui_arp_sweep_handle_t *h, const maui_route_t *route, maui_arp_on_reply_fn on_reply, void *on_reply_ud)
+int maui_arp_sweep_init(maui_arp_sweep_handle_t *h, const maui_route_t *route, atomic_bool *stop, maui_arp_on_reply_fn on_reply, void *on_reply_ud)
 {
-    if (!h || !route || *route->iface == '\0') {
+    if (!h || !route || !stop || *route->iface == '\0') {
         LOG_ERROR("Cannot initialize ARP sweep due to invalid arguments");
         return 1;
     }
@@ -138,6 +143,7 @@ int maui_arp_sweep_init(maui_arp_sweep_handle_t *h, const maui_route_t *route, m
 
     h->on_reply = on_reply;
     h->on_reply_ud = on_reply_ud;
+    h->stop = stop;
 
     atomic_init(&h->running, true);
     atomic_init(&h->sent_count, 0);

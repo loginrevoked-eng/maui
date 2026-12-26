@@ -44,6 +44,48 @@ void maui_mutex_unlock(maui_mutex_t *mtx)
 		LeaveCriticalSection(mtx);
 }
 
+bool maui_condvar_init(maui_condvar_t *cv)
+{
+	if (!cv)
+		return false;
+	InitializeConditionVariable(cv);
+	return true;
+}
+
+void maui_condvar_destroy(maui_condvar_t *cv)
+{
+	(void)cv;
+}
+
+void maui_condvar_wait(maui_condvar_t *cv, maui_mutex_t *mtx)
+{
+	if (cv && mtx)
+		SleepConditionVariableCS(cv, mtx, INFINITE);
+}
+
+bool maui_condvar_timedwait(maui_condvar_t *cv, maui_mutex_t *mtx, uint64_t timeout_ns)
+{
+	if (!cv || !mtx)
+		return false;
+
+	DWORD ms = (timeout_ns >= (uint64_t)(INFINITE - 1) * 1000000ULL)
+	               ? (INFINITE - 1)
+	               : (DWORD)(timeout_ns / 1000000ULL);
+	return SleepConditionVariableCS(cv, mtx, ms) != 0;
+}
+
+void maui_condvar_signal(maui_condvar_t *cv)
+{
+	if (cv)
+		WakeConditionVariable(cv);
+}
+
+void maui_condvar_broadcast(maui_condvar_t *cv)
+{
+	if (cv)
+		WakeAllConditionVariable(cv);
+}
+
 bool maui_thread_create(maui_thread_t *thr, maui_thread_fn fn, void *arg)
 {
 	if (!thr || !fn)

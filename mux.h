@@ -1,6 +1,7 @@
 #ifndef MAUI_MUX_H
 #define MAUI_MUX_H
 
+#include <stdatomic.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include "platform/platform.h"
@@ -27,11 +28,12 @@ typedef struct
 	void               *on_recv_ud;
 
 	/* Lifecycle & thread sync */
+	atomic_bool        *stop;
 	maui_mutex_t        mux_lock;
 }
 maui_mux_t;
 
-int  maui_mux_start(maui_mux_t *mux);
+int  maui_mux_start(maui_mux_t *mux, atomic_bool *stop);
 void maui_mux_stop(maui_mux_t *mux);
 int  maui_mux_wait_tx(maui_mux_t *mux);
 int  maui_mux_wait_rx(maui_mux_t *mux);

@@ -219,7 +219,7 @@ static int maui_start_scan(const maui_cfg_t *cfg)
         .on_recv_ud = NULL,
     };
 
-    exit(0);
+
     if (maui_mux_start(&mux) != 0)
     {
         LOG_ERROR("Failed to start mux");

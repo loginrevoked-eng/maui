@@ -79,7 +79,7 @@ static bool init_pool_from_target(maui_pool_t *pool, const maui_cfg_t *cfg)
         return false;
     }
 
-    if (!maui_pool_exclude_reserved(pool))
+    if (cfg->exclude_reserved && !maui_pool_exclude_reserved(pool))
     {
         LOG_ERROR("Failed to exclude reserved RFC ranges");
         return false;

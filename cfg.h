@@ -28,6 +28,7 @@ typedef struct
     uint64_t      pcap_batch;
     uint16_t      sport;
     bool          dry_run;
+    bool          exclude_reserved;
 } maui_cfg_t;
 
 void maui_cfg_parse(maui_cfg_t *cfg, int argc, char **argv);

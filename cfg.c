@@ -177,18 +177,19 @@ void maui_cfg_parse(maui_cfg_t *cfg, int argc, char **argv)
     }
 
     *cfg = (maui_cfg_t){
-        .cmd           = MAUI_CMD_SCAN,
-        .target        = NULL,
-        .shard         = NULL,
-        .ports         = NULL,
-        .excludes      = NULL,
-        .exclude_count = 0,
-        .log_level     = LOG_LEVEL_TRACE,
-        .shards        = 0,
-        .rate_pps      = 1000,
-        .pcap_batch    = 64,
-        .sport         = 40000,
-        .dry_run       = false,
+        .cmd              = MAUI_CMD_SCAN,
+        .target           = NULL,
+        .shard            = NULL,
+        .ports            = NULL,
+        .excludes         = NULL,
+        .exclude_count    = 0,
+        .log_level        = LOG_LEVEL_TRACE,
+        .shards           = 0,
+        .rate_pps         = 1000,
+        .pcap_batch       = 64,
+        .sport            = 40000,
+        .dry_run          = false,
+        .exclude_reserved = false,
     };
 
     int start = 1;
@@ -220,6 +221,10 @@ void maui_cfg_parse(maui_cfg_t *cfg, int argc, char **argv)
         if (strcmp(arg, "--dry-run") == 0)
         {
             cfg->dry_run = true;
+        }
+        else if (strcmp(arg, "--exclude-reserved") == 0)
+        {
+            cfg->exclude_reserved = true;
         }
         else if (strcmp(arg, "--target") == 0)
         {
